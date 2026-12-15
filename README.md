@@ -4,7 +4,7 @@
 
 AI can write code and run analyses for you, but you still need to know what the results mean. DataArcade is a set of small mobile-friendly quiz games that train that skill. You never type code. You read it, predict what happens, and spot the bugs.
 
-▶ **Play it:** `https://shawlab-moffitt.github.io/DataSciArcade/` *(replace with your GitHub Pages link)*
+▶ **Play it:** `https://shawlab-moffitt.github.io/DataSciArcade/` 
 
 ---
 
