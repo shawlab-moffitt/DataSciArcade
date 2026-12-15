@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Read the R</title>
+<meta name="claude:search" content="A mobile quiz game that teaches beginners to read R code. Each of ten levels opens with a short concept card, then asks you to predict what a snippet prints, what a variable holds, or where an AI-written bug hides, with hearts, stars and explanations. A Plan tab gives a four-week learning path. Similar to Duolingo-style coding drills.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1a30);--ink:light-dark(#14213d,#eef2fa);--mut:light-dark(#5b6782,#a6b3cc);--blue:#2165c7;--deep:light-dark(#1a4f9e,#163f80);--card:light-dark(#eef3fb,#16284a);--line:light-dark(#d4ddec,#26395e);--acc:#ffc83d;--ok:#1f9d55;--bad:#e0453a;--code:light-dark(#0f1b33,#081226)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sora,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+pre{overflow-x:auto;margin:0}code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.home{display:inline-block;color:#fff;font-weight:600;font-size:14px;text-decoration:none;background:rgba(255,255,255,.14);border-radius:99px;padding:8px 14px;margin-bottom:12px}
+header{background:var(--deep);color:#fff;padding:18px 0 22px}
+header .wrap{display:flex;align-items:center;gap:14px}
+header h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em}
+header p{margin:4px 0 0;color:#cfe0ff;font-size:15px}
+.stats{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.12);border-radius:99px;padding:6px 12px;font-size:14px;font-weight:600}
+.pill b{color:var(--acc)}
+#bird{flex:none;width:76px;height:76px}
+</style>
+<header>
+  <div class="wrap" style="display:block"><a class="home" href="../index.html">← DataArcade</a></div>
+  <div class="wrap">
+    <svg id="bird" viewBox="0 0 80 80" aria-hidden="true">
+      <circle cx="40" cy="44" r="28" fill="#2f86ff"/>
+      <circle cx="40" cy="50" r="17" fill="#cfe4ff"/>
+      <path d="M18 30 Q22 8 40 12 Q30 18 30 28Z" fill="#ffc83d"/>
+      <circle cx="31" cy="36" r="7" fill="#fff"/><circle cx="49" cy="36" r="7" fill="#fff"/>
+      <circle cx="32" cy="37" r="3.4" fill="#14213d"/><circle cx="50" cy="37" r="3.4" fill="#14213d"/>
+      <path d="M36 44 L44 44 L40 53Z" fill="#ff8a3d"/>
+      <text x="40" y="66" text-anchor="middle" font-family="Sora,sans-serif" font-weight="800" font-size="13" fill="#1a4f9e">R</text>
+    </svg>
+    <div>
+      <h1>Read the R</h1>
+      <p>Polly reads code before she runs it. Learn to do the same.</p>
+      <div class="stats"><span class="pill">XP <b id="xp">0</b></span><span class="pill">Stars <b id="stars">0</b>/30</span><span class="pill">Levels <b id="done">0</b>/10</span></div>
+    </div>
+  </div>
+</header>
+
+<style>
+main{padding:20px 0}
+.lv{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;min-height:44px}
+.lv .n{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;background:var(--blue);color:#fff}
+.lv.lock{opacity:.5;cursor:not-allowed}.lv.lock .n{background:var(--mut)}
+.lv.won .n{background:var(--acc);color:#14213d}
+.lv h3{font-size:17px}.lv small{color:var(--mut);display:block;font-size:14px}
+.lv .st{font-size:18px;color:var(--acc);letter-spacing:2px;white-space:nowrap}
+.wk{font-weight:600;color:var(--mut);font-size:14px;margin:18px 0 8px}
+.note{font-size:13px;color:var(--mut)}
+</style>
+<main class="wrap">
+  <section id="v-path"></section>
+  <section id="v-plan" hidden></section>
+  <section id="v-play" hidden></section>
+</main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--deep);display:flex;justify-content:center;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:220px;min-height:48px;border-radius:12px;background:transparent;color:#cfe0ff;font-weight:600}
+nav button[aria-current=true]{background:rgba(255,255,255,.14);color:#fff}
+</style>
+<nav><button id="t-path" aria-current="true">Path</button><button id="t-plan">Learning plan</button></nav>
+
+<style>
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.top .x{min-width:44px;min-height:44px;border-radius:12px;background:var(--card);font-size:22px}
+.bar{flex:1;height:12px;background:var(--card);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.hearts{font-size:20px;color:var(--bad);white-space:nowrap}
+.kind{font-size:14px;font-weight:600;color:var(--blue);margin-bottom:6px}
+.q{font-size:20px;font-weight:600;margin-bottom:12px}
+pre.c{background:var(--code);color:#e6edf8;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.6;margin-bottom:16px}
+.k{color:#ff9ec7}.s{color:#9fe58a}.m{color:#ffc83d}.cm{color:#7d8db0;font-style:italic}.f{color:#7cc4ff}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:52px;font-family:"JetBrains Mono",monospace;font-size:15px;white-space:pre-wrap}
+.opt.pl{font-family:Sora,sans-serif}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--card))}
+.fb{margin-top:14px;border-radius:14px;padding:14px 16px;border-left:6px solid var(--ok);background:var(--card)}
+.fb.bad{border-color:var(--bad)}
+.fb b{display:block;margin-bottom:4px}
+.go{display:block;width:100%;margin-top:14px;min-height:52px;border-radius:14px;background:var(--blue);color:#fff;font-weight:800;font-size:17px}
+.learn{background:var(--card);border-radius:18px;padding:18px}
+.learn h2{font-size:28px;margin-bottom:8px}
+.learn ul{padding-left:20px;margin:10px 0}
+.end{text-align:center;padding:20px 0}
+.end h2{font-size:34px}.end .big{font-size:44px;color:var(--acc);letter-spacing:6px;margin:10px 0}
+</style>
+
+<style>
+.plan h2{font-size:28px;margin-bottom:6px}
+.wkc{background:var(--card);border-radius:16px;padding:16px;margin:12px 0;border-top:6px solid var(--blue)}
+.wkc h3{font-size:19px;margin-bottom:6px}
+.wkc ul{margin:6px 0 0;padding-left:20px}
+.pass{display:grid;gap:8px;margin:12px 0}
+.pass div{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start;background:var(--card);border-radius:12px;padding:10px 12px}
+.pass span{width:36px;height:36px;border-radius:50%;background:var(--acc);color:#14213d;display:grid;place-items:center;font-weight:800}
+.plan a{color:var(--blue);font-weight:600}
+.reset{background:transparent;color:var(--mut);text-decoration:underline;min-height:44px;margin-top:10px}
+</style>
+
+<script>
+{
+const LV=[
+{t:"Values & assignment",w:1,learn:["<code>&lt;-</code> stores a value in a name. Read <code>x &lt;- 5</code> as “x gets 5”.","Text lives in quotes: <code>\"Ada\"</code>. Numbers don’t.","Anything after <code>#</code> is a comment. R skips it.","<code>[1]</code> in output just means “first item shown here”."],ex:"x <- 5        # x gets 5\nx <- x + 2    # now 7\nx\n#> [1] 7",
+qs:[
+{k:"Predict",q:"What is printed?",c:"x <- 5\nx <- x + 2\nx",a:"[1] 7",o:["[1] 5","[1] 2","[1] \"x + 2\""],e:"The second line reads the old x (5), adds 2, and stores 7 back in x."},
+{k:"Predict",q:"What is printed?",c:"name <- \"Ada\"\npaste(\"Hi\", name)",a:"[1] \"Hi Ada\"",o:["[1] \"HiAda\"","[1] \"Hi name\"","Error"],e:"paste() joins text with a space by default. name is a variable, so its value “Ada” is used. (paste0() joins with no space.)"},
+{k:"Predict",q:"What is printed?",c:"x <- 1\n# x <- 100\nx * 2",a:"[1] 2",o:["[1] 200","[1] 100","[1] 1"],e:"The middle line starts with #, so it’s a comment and never runs. x is still 1."},
+{k:"Predict",q:"What is printed?",c:"10 %% 3",a:"[1] 1",o:["[1] 3","[1] 3.333333","[1] 0"],e:"%% is the remainder after division. 10 ÷ 3 is 3 with 1 left over. (%/% gives the whole part, 3.)"},
+{k:"Read",q:"What type of value is this?",c:"class(\"5\")",a:"[1] \"character\"",o:["[1] \"numeric\"","[1] \"integer\"","[1] \"logical\""],e:"The quotes make it text, which R calls “character”. \"5\" + 1 would be an error."}]},
+{t:"Vectors",w:1,learn:["A vector is a row of values of one type, built with <code>c()</code>.","Math on a vector happens to every item at once. No loop needed.","<code>1:5</code> makes the sequence 1 2 3 4 5.","Mix types and R converts everything to the most flexible one, usually text."],ex:"v <- c(2, 4, 6)\nv * 10\n#> [1] 20 40 60",
+qs:[
+{k:"Predict",q:"What is printed?",c:"v <- c(2, 4, 6)\nv * 2",a:"[1]  4  8 12",o:["[1] 2 4 6 2 4 6","[1] 24","[1]  4  4  6"],e:"Arithmetic is applied item by item: 2×2, 4×2, 6×2."},
+{k:"Predict",q:"What is printed?",c:"sum(1:4)",a:"[1] 10",o:["[1] 4","[1] 1 2 3 4","[1] 24"],e:"1:4 is 1 2 3 4, and sum() adds them: 10."},
+{k:"Predict",q:"What is printed?",c:"class(c(1, \"a\", TRUE))",a:"[1] \"character\"",o:["[1] \"numeric\"","[1] \"logical\"","[1] \"list\""],e:"A vector holds one type. Text can represent anything, so 1 and TRUE become \"1\" and \"TRUE\"."},
+{k:"Predict",q:"What is printed?",c:"c(1, 2, 3, 4) + c(10, 20)",a:"[1] 11 22 13 24",o:["[1] 11 22  3  4","[1] 30","Error"],e:"Recycling: the shorter vector repeats (10, 20, 10, 20) to match the longer one. Handy, and a common source of silent bugs."},
+{k:"Predict",q:"What is printed?",c:"mean(c(2, 4, 9))",a:"[1] 5",o:["[1] 4","[1] 15","[1] 2 4 9"],e:"(2 + 4 + 9) / 3 = 5."}]},
+{t:"Indexing with [ ]",w:1,learn:["Square brackets pick items: <code>v[2]</code> is the second item.","<b>R counts from 1</b>, not 0 like Python or JavaScript.","A minus sign drops items: <code>v[-1]</code> is everything but the first.","A condition inside brackets filters: <code>v[v &gt; 15]</code>."],ex:"v <- c(10, 20, 30)\nv[2]\n#> [1] 20",
+qs:[
+{k:"Predict",q:"What is printed?",c:"v <- c(\"a\", \"b\", \"c\")\nv[1]",a:"[1] \"a\"",o:["[1] \"b\"","[1] \"c\"","character(0)"],e:"R is 1-based: position 1 is the first item."},
+{k:"Predict",q:"What is printed?",c:"v <- c(10, 20, 30, 40)\nv[-1]",a:"[1] 20 30 40",o:["[1] 40","[1] 10 20 30","[1] -10"],e:"A negative index removes that position. It does not count from the end."},
+{k:"Predict",q:"What is printed?",c:"v <- c(10, 20, 30, 40)\nv[c(2, 4)]",a:"[1] 20 40",o:["[1] 20 30 40","[1] 30 50","[1] 10 30"],e:"You can pass several positions at once. Here: the 2nd and 4th."},
+{k:"Predict",q:"What is printed?",c:"v <- c(10, 20, 30, 40)\nv[v > 15]",a:"[1] 20 30 40",o:["[1] FALSE  TRUE  TRUE  TRUE","[1] 3","[1] 10"],e:"v > 15 makes TRUE/FALSE for each item, and the brackets keep the TRUE ones. This is the core of filtering in R."},
+{k:"Predict",q:"What is printed?",c:"v <- c(10, 20, 30, 40)\nv[5]",a:"[1] NA",o:["Error: out of bounds","[1] 40","[1] 10"],e:"No error. R quietly returns NA (missing). Watch for NAs appearing in results."}]},
+{t:"Calling functions",w:2,learn:["A function call looks like <code>name(arguments)</code>.","Arguments can be matched by position or by name: <code>round(x = 2.46, digits = 1)</code>.","Named arguments can go in any order.","Unsure what a function does? Type <code>?round</code> in R to open its help page."],ex:"round(3.14159, digits = 2)\n#> [1] 3.14",
+qs:[
+{k:"Predict",q:"What is printed?",c:"round(3.14159, 2)",a:"[1] 3.14",o:["[1] 3","[1] 3.1","[1] 3.14159"],e:"The second argument is digits: keep 2 decimal places."},
+{k:"Predict",q:"What is printed?",c:"round(digits = 1, x = 2.46)",a:"[1] 2.5",o:["[1] 2.46","Error","[1] 1"],e:"Because both arguments are named, their order doesn’t matter."},
+{k:"Predict",q:"What is printed?",c:"sqrt(c(4, 9, 16))",a:"[1] 2 3 4",o:["[1] 29","[1] 5.385165","Error"],e:"Most R math functions work on every item of a vector."},
+{k:"Predict",q:"What is printed?",c:"rep(\"hi\", times = 3)",a:"[1] \"hi\" \"hi\" \"hi\"",o:["[1] \"hihihi\"","[1] \"hi 3\"","[1] 3"],e:"rep() repeats a value. The result is a vector of three separate strings."},
+{k:"Predict",q:"What is printed?",c:"nchar(\"hello\")",a:"[1] 5",o:["[1] 1","[1] \"hello\"","[1] 4"],e:"nchar() counts characters. length(\"hello\") would be 1, since it’s one string."}]},
+{t:"Logic & conditions",w:2,learn:["Comparisons give TRUE or FALSE: <code>==</code> equal, <code>!=</code> not equal, <code>&gt;</code>, <code>&lt;=</code>…","<code>&amp;</code> is AND, <code>|</code> is OR, <code>!</code> is NOT.","<code>if (cond) A else B</code> runs one branch.","TRUE counts as 1, FALSE as 0, so <code>sum()</code> counts matches."],ex:"x <- 7\nif (x > 5) \"big\" else \"small\"\n#> [1] \"big\"",
+qs:[
+{k:"Predict",q:"What is printed?",c:"5 > 3 & 2 > 4",a:"[1] FALSE",o:["[1] TRUE","[1] TRUE FALSE","Error"],e:"AND needs both sides TRUE. 2 > 4 is FALSE, so the whole thing is FALSE."},
+{k:"Predict",q:"What is printed?",c:"x <- 7\nif (x %% 2 == 0) \"even\" else \"odd\"",a:"[1] \"odd\"",o:["[1] \"even\"","[1] 1","[1] FALSE"],e:"7 %% 2 is 1, and 1 == 0 is FALSE, so the else branch runs."},
+{k:"Predict",q:"What is printed?",c:"c(1, 5, 8) %in% c(5, 8, 10)",a:"[1] FALSE  TRUE  TRUE",o:["[1] TRUE","[1] 5 8","[1] 2"],e:"%in% asks, for each item on the left, “is it somewhere on the right?”"},
+{k:"Predict",q:"What is printed?",c:"sum(c(3, 7, 2, 9) > 5)",a:"[1] 2",o:["[1] 16","[1] 21","[1] TRUE"],e:"The comparison gives FALSE TRUE FALSE TRUE. Summing counts the TRUEs: 2."},
+{k:"Predict",q:"What is printed?",c:"ifelse(c(1, 6, 3) > 2, \"big\", \"small\")",a:"[1] \"small\" \"big\"   \"big\"",o:["[1] \"big\"","[1] \"small\" \"big\"   \"small\"","Error"],e:"ifelse() is the vector version of if: it decides item by item."}]},
+{t:"Loops & apply",w:2,learn:["<code>for (i in 1:3) { … }</code> runs the body once per value.","<code>while (cond) { … }</code> repeats until the condition is FALSE.","<code>sapply(x, f)</code> applies f to each item and collects the results.","In R, vectorised code (<code>v * 2</code>) often replaces loops."],ex:"for (i in 1:3) print(i)\n#> [1] 1\n#> [1] 2\n#> [1] 3",
+qs:[
+{k:"Predict",q:"What is total at the end?",c:"total <- 0\nfor (i in 1:3) {\n  total <- total + i\n}\ntotal",a:"[1] 6",o:["[1] 3","[1] 0","[1] 1 2 3"],e:"0 + 1 + 2 + 3 = 6. Trace the variable through each pass."},
+{k:"Predict",q:"What is printed?",c:"sapply(1:3, function(x) x^2)",a:"[1] 1 4 9",o:["[1] 14","[1] 1 2 3","[1] 2 4 6"],e:"The little function squares its input, and sapply runs it on 1, 2 and 3."},
+{k:"Predict",q:"What is i at the end?",c:"i <- 1\nwhile (i < 10) {\n  i <- i * 2\n}\ni",a:"[1] 16",o:["[1] 8","[1] 10","[1] 9"],e:"1 → 2 → 4 → 8 → 16. At 8 the condition is still TRUE, so it doubles once more, then stops."},
+{k:"Read",q:"Which line does the same as this loop?",c:"out <- c()\nfor (p in c(10, 20)) {\n  out <- c(out, p * 1.1)\n}",a:"out <- c(10, 20) * 1.1",o:["out <- sum(c(10, 20)) * 1.1","out <- c(10, 20) + 1.1","out <- 1.1"],e:"The loop multiplies each price by 1.1. Vectorised math does that in one line."}]},
+{t:"Writing functions",w:3,learn:["<code>f &lt;- function(x) { … }</code> makes a function named f.","The <b>last value</b> in the body is returned automatically.","<code>return()</code> exits early.","Arguments can have defaults: <code>function(a, b = 10)</code>.","Variables made inside a function stay inside it."],ex:"double <- function(x) x * 2\ndouble(4)\n#> [1] 8",
+qs:[
+{k:"Predict",q:"What is printed?",c:"f <- function(a, b = 10) {\n  a + b\n}\nf(1)",a:"[1] 11",o:["[1] 1","Error: b missing","[1] 10"],e:"b wasn’t given, so its default (10) is used."},
+{k:"Predict",q:"What is printed?",c:"f <- function(x) {\n  y <- x + 1\n  y * 2\n}\nf(3)",a:"[1] 8",o:["[1] 4","[1] 6","[1] 7"],e:"y = 4, and the last line (4 × 2) is the return value."},
+{k:"Predict",q:"What is printed?",c:"f <- function(x) {\n  if (x < 0) return(\"neg\")\n  \"pos\"\n}\nf(-2)",a:"[1] \"neg\"",o:["[1] \"pos\"","[1] \"neg\" \"pos\"","[1] -2"],e:"return() leaves the function immediately, so \"pos\" is never reached."},
+{k:"Predict",q:"What is y at the end?",c:"y <- 1\ng <- function() {\n  y <- 99\n}\ng()\ny",a:"[1] 1",o:["[1] 99","[1] 100","Error"],e:"The y inside g() is a separate, local variable. The outer y is untouched."}]},
+{t:"Data frames",w:3,learn:["A data frame is a table: columns are vectors, rows are records.","<code>df$age</code> pulls one column out as a vector.","<code>df[row, col]</code> picks cells. Leave a side blank to mean “all”.","<code>nrow()</code>, <code>ncol()</code>, <code>head()</code>, <code>str()</code> help you get oriented."],ex:"df <- data.frame(\n  name = c(\"Ann\", \"Bo\", \"Cy\"),\n  age  = c(28, 35, 42)\n)",
+qs:[
+{k:"Predict",q:"What is printed?",c:"df <- data.frame(\n  name = c(\"Ann\", \"Bo\", \"Cy\"),\n  age  = c(28, 35, 42)\n)\nnrow(df)",a:"[1] 3",o:["[1] 2","[1] 6","[1] 1"],e:"Three people means three rows. ncol(df) would be 2."},
+{k:"Predict",q:"Same df. What is printed?",c:"df$age",a:"[1] 28 35 42",o:["[1] \"age\"","[1] 35","[1] \"Ann\" \"Bo\" \"Cy\""],e:"$ extracts a column as a plain vector."},
+{k:"Predict",q:"Same df. What is printed?",c:"df[2, \"name\"]",a:"[1] \"Bo\"",o:["[1] \"Ann\"","[1] 35","[1] \"Cy\""],e:"Row 2, column “name”. Remember: 1-based."},
+{k:"Predict",q:"Same df. What is printed?",c:"df[df$age > 30, \"name\"]",a:"[1] \"Bo\" \"Cy\"",o:["[1] \"Ann\"","[1] 35 42","[1] FALSE  TRUE  TRUE"],e:"The condition picks rows where age > 30, then we take the name column."},
+{k:"Predict",q:"Same df. What is printed?",c:"mean(df$age)",a:"[1] 35",o:["[1] 105","[1] 28","Error"],e:"(28 + 35 + 42) / 3 = 35."}]},
+{t:"Pipes & dplyr",w:4,learn:["The pipe <code>|&gt;</code> (or <code>%&gt;%</code>) passes the left side into the next function. Read it as “then”.","<code>filter()</code> keeps rows, <code>select()</code> keeps columns.","<code>mutate()</code> adds or changes columns, <code>arrange()</code> sorts.","<code>group_by()</code> + <code>summarise()</code> gives one row per group."],ex:"library(dplyr)\ndf |>\n  filter(age > 30) |>\n  select(name)",
+qs:[
+{k:"Predict",q:"What is printed?",c:"c(1, 4, 9) |> sqrt() |> sum()",a:"[1] 6",o:["[1] 14","[1] 3.741657","[1] 1 2 3"],e:"Square roots are 1, 2, 3, then sum gives 6. Read left to right."},
+{k:"Read",q:"In plain English, what does this do?",c:"df |>\n  mutate(age_months = age * 12)",a:"Adds a column age_months; keeps every row",o:["Keeps only rows where age is 12","Replaces the age column with months","Sorts people by age"],e:"mutate() adds (or overwrites) a column. Rows are not dropped.",pl:1},
+{k:"Read",q:"Using the Ann/Bo/Cy table, what comes out?",c:"df |>\n  arrange(desc(age)) |>\n  head(1)",a:"The row for Cy, 42",o:["The row for Ann, 28","All three rows, oldest first","The number 42 only"],e:"Sort by age descending, then keep the first row: the oldest person.",pl:1},
+{k:"Predict",q:"How many rows does the result have?",c:"sales <- data.frame(\n  region = c(\"N\", \"S\", \"N\"),\n  amt    = c(10, 5, 20)\n)\nsales |>\n  group_by(region) |>\n  summarise(total = sum(amt))",a:"2 rows: N = 30, S = 5",o:["3 rows: 10, 5, 20","1 row: total = 35","2 rows: N = 10, S = 5"],e:"summarise() collapses each group to one row. N’s two sales add up to 30.",pl:1}]},
+{t:"Missing values & AI bugs",w:4,learn:["<code>NA</code> means missing. Most math with NA gives NA.","Use <code>na.rm = TRUE</code> to skip NAs, and <code>is.na()</code> to find them.","Computers store decimals imprecisely, so <code>0.1 + 0.2 == 0.3</code> is FALSE.","AI often writes Python habits into R: 0-based indexes, <code>=</code> in comparisons."],ex:"x <- c(2, NA, 4)\nmean(x, na.rm = TRUE)\n#> [1] 3",
+qs:[
+{k:"Predict",q:"What is printed?",c:"mean(c(2, NA, 4))",a:"[1] NA",o:["[1] 3","[1] 2","Error"],e:"One missing value makes the mean unknown. R won’t guess."},
+{k:"Predict",q:"What is printed?",c:"mean(c(2, NA, 4), na.rm = TRUE)",a:"[1] 3",o:["[1] 2","[1] NA","[1] 6"],e:"With na.rm = TRUE, R drops the NA first: (2 + 4) / 2 = 3."},
+{k:"Spot the bug",q:"An AI wrote this to count missing values. Which line actually works?",c:"x <- c(5, NA, 7, NA)\n# count the NAs",a:"sum(is.na(x))",o:["sum(x == NA)","length(NA)","sum(x, na.rm = TRUE)"],e:"Anything == NA is NA, not TRUE. is.na() is the correct test."},
+{k:"Spot the bug",q:"The comment says “get the first score”. What’s wrong?",c:"scores <- c(80, 95, 70)\nfirst <- scores[0]  # get the first score",a:"R starts at 1, so it should be scores[1]",o:["It should be scores(0)","Nothing, it returns 80","It should be scores[-0]"],e:"scores[0] returns an empty vector, numeric(0). A classic Python habit slipping into R.",pl:1},
+{k:"Spot the bug",q:"Why does this fail?",c:"x <- 5\nif (x = 5) print(\"five\")",a:"= assigns; comparison needs ==",o:["print needs return()","if needs a capital I","x must be in quotes"],e:"Inside if(), you need == to compare. R stops with an “unexpected '='” error.",pl:1},
+{k:"Predict",q:"What is printed?",c:"0.1 + 0.2 == 0.3",a:"[1] FALSE",o:["[1] TRUE","[1] 0.3","Error"],e:"Tiny rounding errors mean the sum is 0.30000000000000004. Use isTRUE(all.equal(a, b)) to compare decimals."}]}
+];
+
+const KW=/^(function|if|else|for|while|in|return|TRUE|FALSE|NA|NULL)$/;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function hl(src){
+  return src.split("\n").map(line=>{
+    let out="",i=0;
+    const re=/(#.*$)|("(?:[^"\\]|\\.)*")|(\b\d+(?:\.\d+)?L?\b)|(\b[A-Za-z_.][\w.]*(?=\())|(\b[A-Za-z_][\w.]*\b)/g;
+    let m;
+    while((m=re.exec(line))){
+      out+=esc(line.slice(i,m.index));
+      if(m[1])out+=`<span class="cm">${esc(m[1])}</span>`;
+      else if(m[2])out+=`<span class="s">${esc(m[2])}</span>`;
+      else if(m[3])out+=`<span class="m">${esc(m[3])}</span>`;
+      else if(m[4])out+=KW.test(m[4])?`<span class="k">${esc(m[4])}</span>`:`<span class="f">${esc(m[4])}</span>`;
+      else out+=KW.test(m[5])?`<span class="k">${esc(m[5])}</span>`:esc(m[5]);
+      i=m.index+m[0].length;
+    }
+    return out+esc(line.slice(i));
+  }).join("\n");
+}
+
+let S={best:{},xp:0};
+try{const r=JSON.parse(localStorage.getItem("readr-v1")||"null");if(r&&r.best)S=r}catch(e){}
+const save=()=>{try{localStorage.setItem("readr-v1",JSON.stringify(S))}catch(e){}};
+
+const $=id=>document.getElementById(id);
+const vPath=$("v-path"),vPlan=$("v-plan"),vPlay=$("v-play");
+
+function stats(){
+  const st=Object.values(S.best).reduce((a,b)=>a+b,0);
+  $("xp").textContent=S.xp;$("stars").textContent=st;$("done").textContent=Object.keys(S.best).length;
+}
+const unlocked=i=>i===0||S.best[i-1]!=null;
+const starStr=n=>"★".repeat(n)+"☆".repeat(3-n);
+
+function renderPath(){
+  const wks=["Week 1 · Read the basics","Week 2 · Make decisions","Week 3 · Build and tabulate","Week 4 · Real-world code"];
+  let html="",last=0;
+  LV.forEach((l,i)=>{
+    if(l.w!==last){html+=`<div class="wk">${wks[l.w-1]}</div>`;last=l.w}
+    const b=S.best[i],lock=!unlocked(i);
+    html+=`<button class="lv${lock?" lock":""}${b!=null?" won":""}" data-i="${i}" ${lock?'aria-disabled="true"':""}>
+      <span class="n">${i+1}</span><span><h3>${esc(l.t)}</h3><small>${l.qs.length} questions${lock?" · finish the level above to unlock":""}</small></span>
+      <span class="st">${b!=null?starStr(b):""}</span></button>`;
+  });
+  vPath.innerHTML=html+`<p class="note">Stars = hearts left when you finish. Replay any level to improve.</p>`;
+}
+vPath.addEventListener("click",e=>{const b=e.target.closest(".lv");if(!b||b.classList.contains("lock"))return;start(+b.dataset.i)});
+
+function renderPlan(){
+  const W=[
+    ["Week 1 · Read the basics","Levels 1–3",["Assignment, text vs numbers, comments","Vectors and item-by-item maths","Indexing with [ ], which starts at 1"],"Open webR in a browser tab and type each concept card’s example yourself."],
+    ["Week 2 · Make decisions","Levels 4–6",["Calling functions, named arguments, ?help","Comparisons, &amp; | !, if/else, ifelse()","for, while and sapply"],"Pick any 10-line snippet and trace one variable through it on paper."],
+    ["Week 3 · Build and tabulate","Levels 7–8",["Writing functions, defaults, return values, scope","Data frames: $, [row, col], nrow, head, str"],"Load the built-in mtcars table and answer three questions about it with [ ] filtering."],
+    ["Week 4 · Real-world code","Levels 9–10",["Pipes |&gt; and dplyr verbs (filter, select, mutate, arrange, summarise)","NA handling and classic AI-generated bugs"],"Capstone: ask an AI to analyse mtcars. Before running it, write a one-line comment above every line saying what it does. Then run it and check."]
+  ];
+  vPlan.innerHTML=`<div class="plan"><h2>Four weeks, 15 minutes a day</h2>
+  <p>The goal is to read R confidently, not memorise it. Use the game for two or three levels a week. Spend the rest of the time reading real code, one line at a time.</p>
+  ${W.map(w=>`<div class="wkc"><h3>${w[0]}</h3><small class="note">${w[1]}</small><ul>${w[2].map(x=>`<li>${x}</li>`).join("")}</ul><p><b>Practice:</b> ${w[3]}</p></div>`).join("")}
+  <h2 style="font-size:24px;margin-top:22px">How to read any R script</h2>
+  <div class="pass">${[
+    ["Find the inputs","Look for read.csv(), library() and data frames being created. What data comes in?"],
+    ["Follow one variable","Pick the name on the left of &lt;- and trace each place it changes."],
+    ["Decode each verb","For any unfamiliar function, run ?name or ask the AI “what does this line do?”"],
+    ["Predict, then run","Guess the output before you press Run. When you’re wrong, that’s where you learn."]
+  ].map((p,i)=>`<div><span>${i+1}</span><p style="margin:0"><b>${p[0]}.</b> ${p[1]}</p></div>`).join("")}</div>
+  <h2 style="font-size:24px;margin-top:22px">Free places to practise</h2>
+  <ul><li><a href="https://webr.r-wasm.org/latest/">webR</a>: R in your browser, no install</li>
+  <li><a href="https://posit.cloud">Posit Cloud</a>: RStudio online</li>
+  <li><a href="https://r4ds.hadley.nz">R for Data Science (2e)</a>: free book for week 3 and beyond</li></ul>
+  <button class="reset" id="reset">Reset my progress</button></div>`;
+}
+vPlan.addEventListener("click",e=>{
+  if(e.target.id!=="reset")return;
+  if(e.target.dataset.sure){S={best:{},xp:0};save();stats();renderPath();e.target.textContent="Progress cleared";delete e.target.dataset.sure;return}
+  e.target.dataset.sure=1;e.target.textContent="Tap again to confirm reset";
+});
+
+let G=null;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function start(i){
+  G={i,q:0,h:3,phase:"learn"};show("play");drawPlay();
+}
+function drawPlay(){
+  const L=LV[G.i];
+  const top=`<div class="top"><button class="x" id="quit" aria-label="Back to path">×</button><div class="bar"><i style="width:${G.phase==="learn"?0:G.q/L.qs.length*100}%"></i></div><span class="hearts" aria-label="${G.h} hearts">${"♥".repeat(G.h)}${"♡".repeat(3-G.h)}</span></div>`;
+  if(G.phase==="learn"){
+    vPlay.innerHTML=top+`<div class="learn"><div class="kind">Level ${G.i+1} · Key idea</div><h2>${esc(L.t)}</h2><ul>${L.learn.map(x=>`<li>${x}</li>`).join("")}</ul><pre class="c">${hl(L.ex)}</pre></div><button class="go" id="next">Start questions</button>`;
+    return;
+  }
+  if(G.phase==="end"){
+    const won=G.h>0;
+    if(won){const prev=S.best[G.i];if(prev==null||G.h>prev)S.best[G.i]=G.h;save();stats()}
+    vPlay.innerHTML=`<div class="end"><h2>${won?"Level complete":"Out of hearts"}</h2><div class="big">${won?starStr(G.h):"♡♡♡"}</div><p>${won?(G.i<LV.length-1?"Next level unlocked.":"You finished every level. Try the capstone in the plan."):"Every miss is a lesson. Reread the concept card and try again."}</p></div>
+    <button class="go" id="${won?"home":"retry"}">${won?"Back to path":"Try again"}</button>`;
+    return;
+  }
+  const Q=L.qs[G.q];
+  if(!G.opts)G.opts=shuffle([Q.a,...Q.o]);
+  vPlay.innerHTML=top+`<div class="kind">${esc(Q.k)} · ${G.q+1} of ${L.qs.length}</div><div class="q">${esc(Q.q)}</div><pre class="c">${hl(Q.c)}</pre>
+  <div class="opts">${G.opts.map((o,j)=>`<button class="opt${Q.pl&&!/^\[|^Error/.test(o)?" pl":""}" data-j="${j}">${esc(o)}</button>`).join("")}</div><div id="fbx"></div>`;
+}
+vPlay.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.id==="quit"||t.id==="home"){G=null;show("path");return}
+  if(t.id==="retry"){start(G.i);return}
+  if(t.id==="next"){
+    if(G.phase==="learn"){G.phase="q"}
+    else if(G.h===0||G.q>=LV[G.i].qs.length-1){G.q++;G.phase="end"}
+    else{G.q++;G.opts=null}
+    drawPlay();window.scrollTo(0,0);return;
+  }
+  if(t.classList.contains("opt")&&!G.answered){
+    const Q=LV[G.i].qs[G.q],pick=G.opts[+t.dataset.j],ok=pick===Q.a;
+    G.answered=1;
+    vPlay.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const v=G.opts[+b.dataset.j];if(v===Q.a)b.classList.add("ok");else if(b===t)b.classList.add("no")});
+    if(ok)S.xp+=10;else G.h--;
+    save();stats();
+    vPlay.querySelector(".hearts").textContent="♥".repeat(G.h)+"♡".repeat(3-G.h);
+    $("fbx").innerHTML=`<div class="fb${ok?"":" bad"}"><b>${ok?"Correct, +10 XP":G.h?"Not quite":"Not quite, and that was your last heart"}</b>${esc(Q.e)}</div><button class="go" id="next">${G.h===0||G.q>=LV[G.i].qs.length-1?"Finish":"Continue"}</button>`;
+    G.answered=0;$("next").scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+});
+
+function show(v){
+  vPath.hidden=v!=="path";vPlan.hidden=v!=="plan";vPlay.hidden=v!=="play";
+  $("t-path").setAttribute("aria-current",v==="path"||v==="play");$("t-plan").setAttribute("aria-current",v==="plan");
+  if(v==="path")renderPath();if(v==="plan")renderPlan();
+}
+$("t-path").addEventListener("click",()=>{G=null;show("path")});
+$("t-plan").addEventListener("click",()=>show("plan"));
+
+stats();show("path");
+}
+</script>
+</body>
+</html>

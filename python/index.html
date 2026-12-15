@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Read the Py</title>
+<meta name="claude:search" content="A mobile quiz game that teaches beginners to read Python code. Ten levels each open with a concept card, then ask you to predict what a snippet prints or spot the bug in AI-written code, with hearts, stars and explanations. A Plan tab gives a four-week path. Part of the DataArcade collection.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1a30);--ink:light-dark(#14213d,#eef2fa);--mut:light-dark(#5b6782,#a6b3cc);--blue:#3776ab;--deep:light-dark(#2b5b84,#1d4060);--card:light-dark(#eef3fb,#16284a);--line:light-dark(#d4ddec,#26395e);--acc:#ffc83d;--ok:#1f9d55;--bad:#e0453a;--code:light-dark(#0f1b33,#081226)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sora,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+pre{overflow-x:auto;margin:0}code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.home{display:inline-block;color:#fff;font-weight:600;font-size:14px;text-decoration:none;background:rgba(255,255,255,.14);border-radius:99px;padding:8px 14px;margin-bottom:12px}
+header{background:var(--deep);color:#fff;padding:18px 0 22px}
+header .wrap{display:flex;align-items:center;gap:14px}
+header h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em}
+header p{margin:4px 0 0;color:#cfe0ff;font-size:15px}
+.stats{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.12);border-radius:99px;padding:6px 12px;font-size:14px;font-weight:600}
+.pill b{color:var(--acc)}
+#bird{flex:none;width:76px;height:76px}
+</style>
+<header>
+  <div class="wrap" style="display:block"><a class="home" href="../index.html">← DataArcade</a></div>
+  <div class="wrap">
+    <svg id="bird" viewBox="0 0 80 80" aria-hidden="true">
+      <path d="M14 62 Q14 44 32 46 Q50 48 50 34" fill="none" stroke="#ffd43b" stroke-width="13" stroke-linecap="round"/>
+      <path d="M14 62 Q30 72 54 64" fill="none" stroke="#ffd43b" stroke-width="11" stroke-linecap="round"/>
+      <ellipse cx="52" cy="26" rx="17" ry="14" fill="#4b8bbe"/>
+      <circle cx="46" cy="22" r="5.5" fill="#fff"/><circle cx="58" cy="22" r="5.5" fill="#fff"/>
+      <circle cx="47" cy="23" r="2.8" fill="#14213d"/><circle cx="59" cy="23" r="2.8" fill="#14213d"/>
+      <path d="M48 32 Q52 35 56 32" fill="none" stroke="#14213d" stroke-width="2" stroke-linecap="round"/>
+      <path d="M52 40 L52 45 M52 45 L49 48 M52 45 L55 48" stroke="#e0453a" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <h1>Read the Py</h1>
+      <p>Pip the python reads code before running it. Learn to do the same.</p>
+      <div class="stats"><span class="pill">XP <b id="xp">0</b></span><span class="pill">Stars <b id="stars">0</b>/30</span><span class="pill">Levels <b id="done">0</b>/10</span></div>
+    </div>
+  </div>
+</header>
+
+<style>
+main{padding:20px 0}
+.lv{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;min-height:44px}
+.lv .n{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;background:var(--blue);color:#fff}
+.lv.lock{opacity:.5;cursor:not-allowed}.lv.lock .n{background:var(--mut)}
+.lv.won .n{background:var(--acc);color:#14213d}
+.lv h3{font-size:17px}.lv small{color:var(--mut);display:block;font-size:14px}
+.lv .st{font-size:18px;color:var(--acc);letter-spacing:2px;white-space:nowrap}
+.wk{font-weight:600;color:var(--mut);font-size:14px;margin:18px 0 8px}
+.note{font-size:13px;color:var(--mut)}
+</style>
+<main class="wrap">
+  <section id="v-path"></section>
+  <section id="v-plan" hidden></section>
+  <section id="v-play" hidden></section>
+</main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--deep);display:flex;justify-content:center;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:220px;min-height:48px;border-radius:12px;background:transparent;color:#cfe0ff;font-weight:600}
+nav button[aria-current=true]{background:rgba(255,255,255,.14);color:#fff}
+</style>
+<nav><button id="t-path" aria-current="true">Path</button><button id="t-plan">Learning plan</button></nav>
+
+<style>
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.top .x{min-width:44px;min-height:44px;border-radius:12px;background:var(--card);font-size:22px}
+.bar{flex:1;height:12px;background:var(--card);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.hearts{font-size:20px;color:var(--bad);white-space:nowrap}
+.kind{font-size:14px;font-weight:600;color:var(--blue);margin-bottom:6px}
+.q{font-size:20px;font-weight:600;margin-bottom:12px}
+pre.c{background:var(--code);color:#e6edf8;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.6;margin-bottom:16px}
+.k{color:#ff9ec7}.s{color:#9fe58a}.m{color:#ffc83d}.cm{color:#7d8db0;font-style:italic}.f{color:#7cc4ff}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:52px;font-family:"JetBrains Mono",monospace;font-size:15px;white-space:pre-wrap}
+.opt.pl{font-family:Sora,sans-serif}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--card))}
+.fb{margin-top:14px;border-radius:14px;padding:14px 16px;border-left:6px solid var(--ok);background:var(--card)}
+.fb.bad{border-color:var(--bad)}
+.fb b{display:block;margin-bottom:4px}
+.go{display:block;width:100%;margin-top:14px;min-height:52px;border-radius:14px;background:var(--blue);color:#fff;font-weight:800;font-size:17px}
+.learn{background:var(--card);border-radius:18px;padding:18px}
+.learn h2{font-size:28px;margin-bottom:8px}
+.learn ul{padding-left:20px;margin:10px 0}
+.end{text-align:center;padding:20px 0}
+.end h2{font-size:34px}.end .big{font-size:44px;color:var(--acc);letter-spacing:6px;margin:10px 0}
+</style>
+
+<style>
+.plan h2{font-size:28px;margin-bottom:6px}
+.wkc{background:var(--card);border-radius:16px;padding:16px;margin:12px 0;border-top:6px solid var(--blue)}
+.wkc h3{font-size:19px;margin-bottom:6px}
+.wkc ul{margin:6px 0 0;padding-left:20px}
+.pass{display:grid;gap:8px;margin:12px 0}
+.pass div{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start;background:var(--card);border-radius:12px;padding:10px 12px}
+.pass span{width:36px;height:36px;border-radius:50%;background:var(--acc);color:#14213d;display:grid;place-items:center;font-weight:800}
+.plan a{color:var(--blue);font-weight:600}
+.reset{background:transparent;color:var(--mut);text-decoration:underline;min-height:44px;margin-top:10px}
+</style>
+
+<script>
+{
+const LV=[{"t": "Variables & types", "w": 1, "learn": ["<code>=<\/code> stores a value in a name. Read <code>x = 5<\/code> as “x gets 5”.", "Text (a <b>str<\/b>) lives in quotes: <code>\"Ada\"<\/code> or <code>'Ada'<\/code>.", "Anything after <code>#<\/code> is a comment. Python skips it.", "<code>print()<\/code> shows a value. Text prints without its quotes."], "ex": "x = 5        # x gets 5\nx = x + 2    # now 7\nprint(x)\n# 7", "qs": [{"k": "Predict", "q": "What is printed?", "c": "x = 5\nx = x + 2\nprint(x)", "a": "7", "o": ["5", "2", "x + 2"], "e": "The second line reads the old x (5), adds 2, and stores 7 back in x."}, {"k": "Predict", "q": "What is printed?", "c": "name = \"Ada\"\nprint(\"Hi \" + name)", "a": "Hi Ada", "o": ["HiAda", "Hi name", "\"Hi Ada\""], "e": "+ glues strings together. The space is inside \"Hi \", and print() drops the quotes."}, {"k": "Predict", "q": "What is printed?", "c": "x = 1\n# x = 100\nprint(x * 2)", "a": "2", "o": ["200", "100", "1"], "e": "The middle line is a comment, so it never runs. x is still 1."}, {"k": "Predict", "q": "What is printed?", "c": "print(7 / 2)\nprint(7 // 2)", "a": "3.5\n3", "o": ["3\n3", "3.5\n3.5", "3\n1"], "e": "/ always gives a decimal (float). // is floor division: the whole part only."}, {"k": "Read", "q": "What type is this?", "c": "print(type(\"5\"))", "a": "<class 'str'>", "o": ["<class 'int'>", "<class 'float'>", "<class 'bool'>"], "e": "The quotes make it a string. \"5\" + 1 would raise a TypeError."}]}, {"t": "Lists", "w": 1, "learn": ["A list holds items in order: <code>[2, 4, 6]<\/code>. Items can be any type.", "<code>len()<\/code> counts items, <code>sum()<\/code> adds numbers.", "<code>.append(x)<\/code> adds to the end and changes the list in place.", "<b>Careful:<\/b> <code>list * 2<\/code> repeats the list. It doesn’t double the numbers."], "ex": "nums = [2, 4, 6]\nnums.append(8)\nprint(nums)\n# [2, 4, 6, 8]", "qs": [{"k": "Predict", "q": "What is printed?", "c": "nums = [2, 4, 6]\nprint(nums * 2)", "a": "[2, 4, 6, 2, 4, 6]", "o": ["[4, 8, 12]", "24", "Error"], "e": "Multiplying a list repeats it. To double each number use [n * 2 for n in nums]. This trips up people coming from R or Excel."}, {"k": "Predict", "q": "What is printed?", "c": "print(sum(range(1, 5)))", "a": "10", "o": ["15", "4", "[1, 2, 3, 4]"], "e": "range(1, 5) stops before 5: 1, 2, 3, 4. Their sum is 10."}, {"k": "Predict", "q": "What is printed?", "c": "print(len([1, \"a\", True]))", "a": "3", "o": ["1", "5", "Error"], "e": "Lists can mix types freely. There are three items."}, {"k": "Predict", "q": "What is printed?", "c": "nums = [3, 1, 2]\nnums.sort()\nprint(nums)", "a": "[1, 2, 3]", "o": ["[3, 1, 2]", "None", "[3, 2, 1]"], "e": ".sort() changes the list in place. (sorted(nums) would return a new list instead.)"}, {"k": "Predict", "q": "What is printed?", "c": "print(max([4, 9, 2]))", "a": "9", "o": ["2", "4", "3"], "e": "max() returns the biggest item; min() the smallest."}]}, {"t": "Indexing & slicing", "w": 1, "learn": ["Square brackets pick items: <code>v[0]<\/code> is the first.", "<b>Python counts from 0<\/b>, unlike R and Excel.", "Negative indexes count from the end: <code>v[-1]<\/code> is the last item.", "Slices <code>v[1:3]<\/code> include the start but stop <b>before<\/b> the end."], "ex": "v = [10, 20, 30]\nprint(v[0])\n# 10", "qs": [{"k": "Predict", "q": "What is printed?", "c": "v = [\"a\", \"b\", \"c\"]\nprint(v[1])", "a": "b", "o": ["a", "c", "Error"], "e": "Counting starts at 0, so index 1 is the second item."}, {"k": "Predict", "q": "What is printed?", "c": "v = [\"a\", \"b\", \"c\"]\nprint(v[-1])", "a": "c", "o": ["a", "b", "Error"], "e": "-1 is the last item, -2 the one before it."}, {"k": "Predict", "q": "What is printed?", "c": "nums = [10, 20, 30, 40]\nprint(nums[1:3])", "a": "[20, 30]", "o": ["[20, 30, 40]", "[10, 20, 30]", "[10, 20]"], "e": "Start at index 1 and stop before index 3: items 1 and 2."}, {"k": "Predict", "q": "What is printed?", "c": "nums = [10, 20, 30, 40]\nprint(nums[:2])", "a": "[10, 20]", "o": ["[30, 40]", "[10, 20, 30]", "[20]"], "e": "A blank start means “from the beginning”. Stop before index 2."}, {"k": "Predict", "q": "What happens?", "c": "nums = [10, 20, 30, 40]\nprint(nums[4])", "a": "IndexError", "o": ["40", "None", "nan"], "e": "Four items means indexes 0 to 3. Python raises an IndexError (R would quietly return NA)."}]}, {"t": "Strings & f-strings", "w": 2, "learn": ["An f-string fills in values: <code>f\"{name} is {age}\"<\/code>.", "Methods follow a dot: <code>\"hi\".upper()<\/code>.", "<code>.split(\",\")<\/code> breaks text into a list; <code>\",\".join(list)<\/code> glues it back.", "Strings index like lists: <code>\"hello\"[0]<\/code> is <code>\"h\"<\/code>."], "ex": "name = \"Bo\"\nprint(f\"Hello, {name}!\")\n# Hello, Bo!", "qs": [{"k": "Predict", "q": "What is printed?", "c": "name = \"Bo\"\nage = 30\nprint(f\"{name} is {age}\")", "a": "Bo is 30", "o": ["{name} is {age}", "name is age", "Error"], "e": "The f before the quote makes the braces get replaced with the values."}, {"k": "Predict", "q": "What is printed?", "c": "print(\"hello\".upper())", "a": "HELLO", "o": ["Hello", "hello", "HELLO()"], "e": ".upper() returns an all-caps copy. .title() would give Hello."}, {"k": "Predict", "q": "What is printed?", "c": "print(\"a,b,c\".split(\",\"))", "a": "['a', 'b', 'c']", "o": ["abc", "['a,b,c']", "a b c"], "e": "split() cuts the text at every comma and returns a list."}, {"k": "Predict", "q": "What is printed?", "c": "word = \"python\"\nprint(word[0:2])", "a": "py", "o": ["pyt", "p", "th"], "e": "Slicing works on strings too: characters 0 and 1."}, {"k": "Predict", "q": "What is printed?", "c": "print(\"  hi  \".strip() + \"!\")", "a": "hi!", "o": ["  hi  !", "hi  !", "  hi!"], "e": ".strip() removes spaces from both ends. Very common when cleaning data."}]}, {"t": "Logic & conditions", "w": 2, "learn": ["Comparisons give <code>True<\/code> or <code>False<\/code>: <code>==<\/code>, <code>!=<\/code>, <code>&gt;<\/code>, <code>&lt;=<\/code>.", "Combine them with the words <code>and<\/code>, <code>or<\/code>, <code>not<\/code>.", "<code>if<\/code> / <code>elif<\/code> / <code>else<\/code> run the first branch that matches.", "<b>Indentation<\/b> (4 spaces) shows which lines belong to a branch."], "ex": "score = 75\nif score >= 90:\n    print(\"A\")\nelse:\n    print(\"keep going\")", "qs": [{"k": "Predict", "q": "What is printed?", "c": "print(5 > 3 and 2 > 4)", "a": "False", "o": ["True", "[True, False]", "Error"], "e": "and needs both sides True. 2 > 4 is False."}, {"k": "Predict", "q": "What is printed?", "c": "score = 75\nif score >= 90:\n    print(\"A\")\nelif score >= 70:\n    print(\"B\")\nelse:\n    print(\"C\")", "a": "B", "o": ["A", "C", "B\nC"], "e": "Python checks top to bottom and runs only the first match: 75 >= 70."}, {"k": "Predict", "q": "What is printed?", "c": "print(5 in [1, 5, 8])", "a": "True", "o": ["False", "1", "5"], "e": "in asks whether an item is somewhere in the list."}, {"k": "Predict", "q": "What is printed?", "c": "x = 7\nprint(\"even\" if x % 2 == 0 else \"odd\")", "a": "odd", "o": ["even", "1", "False"], "e": "This one-line if picks a value. 7 % 2 is 1, not 0."}, {"k": "Predict", "q": "What is printed?", "c": "print(not (3 == 3))", "a": "False", "o": ["True", "3", "None"], "e": "3 == 3 is True, and not flips it."}]}, {"t": "Loops & comprehensions", "w": 2, "learn": ["<code>for item in list:<\/code> runs the indented body once per item.", "<code>range(n)<\/code> gives 0 up to n−1.", "<code>enumerate()<\/code> gives the position and the item together.", "A list comprehension builds a list in one line: <code>[x * 2 for x in nums]<\/code>."], "ex": "for n in [1, 2, 3]:\n    print(n * 10)\n# 10\n# 20\n# 30", "qs": [{"k": "Predict", "q": "What is printed?", "c": "total = 0\nfor i in range(1, 4):\n    total = total + i\nprint(total)", "a": "6", "o": ["10", "3", "0"], "e": "range(1, 4) is 1, 2, 3. 0 + 1 + 2 + 3 = 6."}, {"k": "Predict", "q": "What is printed?", "c": "print([x ** 2 for x in range(3)])", "a": "[0, 1, 4]", "o": ["[1, 4, 9]", "[0, 1, 2]", "9"], "e": "range(3) is 0, 1, 2, and ** is “to the power of”."}, {"k": "Predict", "q": "What is printed?", "c": "print([n for n in [3, 7, 2, 9] if n > 5])", "a": "[7, 9]", "o": ["[True, False]", "2", "[3, 2]"], "e": "The if at the end keeps only items that pass the test. It’s a filter."}, {"k": "Predict", "q": "What is printed?", "c": "for i, v in enumerate([\"a\", \"b\"]):\n    print(i, v)", "a": "0 a\n1 b", "o": ["1 a\n2 b", "a\nb", "0 1\na b"], "e": "enumerate() pairs each item with its position, starting at 0."}, {"k": "Predict", "q": "What is i at the end?", "c": "i = 1\nwhile i < 10:\n    i = i * 2\nprint(i)", "a": "16", "o": ["8", "10", "9"], "e": "1 → 2 → 4 → 8 → 16. At 8 the test is still true, so it doubles once more."}]}, {"t": "Functions", "w": 3, "learn": ["<code>def name(args):<\/code> defines a function. The body is indented.", "<code>return<\/code> sends a value back. <b>No return means you get None.<\/b>", "Arguments can have defaults: <code>def f(a, b=10):<\/code>.", "Variables made inside a function stay inside it."], "ex": "def double(x):\n    return x * 2\n\nprint(double(4))\n# 8", "qs": [{"k": "Predict", "q": "What is printed?", "c": "def f(a, b=10):\n    return a + b\n\nprint(f(1))", "a": "11", "o": ["1", "10", "Error"], "e": "b wasn’t given, so its default (10) is used."}, {"k": "Predict", "q": "What is printed?", "c": "def f(x):\n    y = x + 1\n\nprint(f(3))", "a": "None", "o": ["4", "3", "Error"], "e": "There’s no return line, so Python returns None. A very common AI and beginner bug."}, {"k": "Predict", "q": "What is printed?", "c": "def f(x):\n    if x < 0:\n        return \"neg\"\n    return \"pos\"\n\nprint(f(-2))", "a": "neg", "o": ["pos", "neg\npos", "-2"], "e": "return exits the function at once, so the second return never runs."}, {"k": "Predict", "q": "What is printed?", "c": "y = 1\ndef g():\n    y = 99\n\ng()\nprint(y)", "a": "1", "o": ["99", "None", "Error"], "e": "The y inside g() is a separate, local variable. The outer y doesn’t change."}, {"k": "Predict", "q": "What is printed?", "c": "def greet(name, punct=\"!\"):\n    return \"Hi \" + name + punct\n\nprint(greet(\"Cy\", punct=\"?\"))", "a": "Hi Cy?", "o": ["Hi Cy!", "Hi Cy", "Error"], "e": "Passing punct by name overrides its default."}]}, {"t": "Dictionaries", "w": 3, "learn": ["A dict maps keys to values: <code>{\"name\": \"Ann\", \"age\": 28}<\/code>.", "Look up with <code>d[\"age\"]<\/code>. A missing key raises a <code>KeyError<\/code>.", "<code>d.get(\"city\", \"?\")<\/code> gives a fallback instead of an error.", "Looping over a dict gives its keys; <code>.items()<\/code> gives key–value pairs."], "ex": "d = {\"name\": \"Ann\", \"age\": 28}\nprint(d[\"name\"])\n# Ann", "qs": [{"k": "Predict", "q": "What is printed?", "c": "d = {\"name\": \"Ann\", \"age\": 28}\nprint(d[\"age\"])", "a": "28", "o": ["age", "Ann", "1"], "e": "The key \"age\" gives back its value."}, {"k": "Predict", "q": "What is printed?", "c": "d = {\"name\": \"Ann\", \"age\": 28}\nprint(d.get(\"city\", \"?\"))", "a": "?", "o": ["None", "KeyError", "city"], "e": "\"city\" isn’t a key, so get() returns the fallback."}, {"k": "Predict", "q": "What is printed?", "c": "d = {\"name\": \"Ann\", \"age\": 28}\nd[\"age\"] = 29\nprint(d)", "a": "{'name': 'Ann', 'age': 29}", "o": ["{'name': 'Ann', 'age': 28, 'age': 29}", "{'age': 29}", "29"], "e": "Assigning to an existing key replaces its value. Keys are unique."}, {"k": "Predict", "q": "What is printed?", "c": "d = {\"a\": 1, \"b\": 2}\nfor k, v in d.items():\n    print(k, v * 10)", "a": "a 10\nb 20", "o": ["1 10\n2 20", "a\nb", "a b\n10 20"], "e": ".items() gives each key with its value."}, {"k": "Predict", "q": "What is printed?", "c": "d = {\"a\": 1, \"b\": 2}\nprint(len(d))", "a": "2", "o": ["4", "1", "3"], "e": "len() counts key–value pairs."}]}, {"t": "pandas tables", "w": 4, "learn": ["<code>import pandas as pd<\/code> loads the table library. A table is a <b>DataFrame<\/b>.", "<code>df[\"age\"]<\/code> pulls one column (a Series).", "<code>df[df[\"age\"] &gt; 30]<\/code> keeps the rows that match.", "<code>groupby()<\/code> + <code>sum()<\/code>/<code>mean()<\/code> summarise each group."], "ex": "import pandas as pd\ndf = pd.DataFrame({\n    \"name\": [\"Ann\", \"Bo\", \"Cy\"],\n    \"age\":  [28, 35, 42],\n})", "qs": [{"k": "Predict", "q": "What is printed?", "c": "import pandas as pd\ndf = pd.DataFrame({\n    \"name\": [\"Ann\", \"Bo\", \"Cy\"],\n    \"age\":  [28, 35, 42],\n})\nprint(len(df))", "a": "3", "o": ["2", "6", "1"], "e": "len() of a DataFrame counts rows."}, {"k": "Predict", "q": "Same df. What is printed?", "c": "print(df[\"age\"].mean())", "a": "35.0", "o": ["105", "35", "28"], "e": "(28 + 35 + 42) / 3 = 35. pandas gives a float, so it prints 35.0."}, {"k": "Predict", "q": "Same df. What is printed?", "c": "print(df[df[\"age\"] > 30][\"name\"].tolist())", "a": "['Bo', 'Cy']", "o": ["['Ann']", "[35, 42]", "[False, True, True]"], "e": "The inner part filters rows; then we take the name column as a list."}, {"k": "Read", "q": "In plain English, what does this do?", "c": "df[\"age_months\"] = df[\"age\"] * 12", "a": "Adds an age_months column; keeps every row", "o": ["Keeps only rows where age is 12", "Replaces the age column", "Sorts people by age"], "e": "Assigning to a new column name creates it. Maths on a column applies to every row.", "pl": 1}, {"k": "Read", "q": "What does the result contain?", "c": "sales = pd.DataFrame({\n    \"region\": [\"N\", \"S\", \"N\"],\n    \"amt\":    [10, 5, 20],\n})\nsales.groupby(\"region\")[\"amt\"].sum()", "a": "N = 30, S = 5", "o": ["10, 5, 20", "35", "N = 10, S = 5"], "e": "groupby() collects rows by region, then sum() adds each group’s amounts.", "pl": 1}]}, {"t": "Gotchas & AI bugs", "w": 4, "learn": ["A misplaced indent changes which lines are inside a loop or if.", "<code>b = a<\/code> doesn’t copy a list. Both names point to the <b>same<\/b> list.", "You can’t add text to a number: <code>\"5\" + 3<\/code> is a TypeError.", "AI sometimes writes R or JavaScript habits into Python. Check indexes, <code>=<\/code> vs <code>==<\/code>, and missing returns."], "ex": "a = [1, 2]\nb = a.copy()   # a real copy\nb.append(3)\nprint(a)\n# [1, 2]", "qs": [{"k": "Predict", "q": "What is printed?", "c": "a = [1, 2]\nb = a\nb.append(3)\nprint(a)", "a": "[1, 2, 3]", "o": ["[1, 2]", "[3]", "Error"], "e": "b = a makes a second name for the same list. Use a.copy() to get an independent copy."}, {"k": "Predict", "q": "What happens?", "c": "print(\"5\" + 3)", "a": "TypeError", "o": ["8", "53", "5 3"], "e": "Python won’t guess. Use int(\"5\") + 3 for 8, or \"5\" + str(3) for \"53\"."}, {"k": "Predict", "q": "What is printed?", "c": "print(0.1 + 0.2 == 0.3)", "a": "False", "o": ["True", "0.3", "Error"], "e": "Tiny rounding errors: the sum is 0.30000000000000004. Use math.isclose() to compare decimals."}, {"k": "Spot the bug", "q": "The goal is to print the total once. What’s wrong?", "c": "total = 0\nfor n in [1, 2, 3]:\n    total += n\n    print(total)", "a": "print is indented, so it runs every loop", "o": ["+= should be =", "range() is missing", "total must start at 1"], "e": "This prints 1, 3, 6. Move print(total) left so it runs after the loop ends.", "pl": 1}, {"k": "Spot the bug", "q": "The comment says “first score”. What’s wrong?", "c": "scores = [80, 95, 70]\nfirst = scores[1]  # first score", "a": "Python starts at 0, so it should be scores[0]", "o": ["It should be scores(1)", "Nothing, it gives 80", "It should be scores[-0]"], "e": "scores[1] is 95, the second item. An R habit slipping into Python.", "pl": 1}, {"k": "Predict", "q": "What is printed?", "c": "import pandas as pd\nprint(pd.Series([2, None, 4]).mean())", "a": "3.0", "o": ["nan", "2.0", "Error"], "e": "pandas skips missing values by default: (2 + 4) / 2. R’s mean() would return NA unless told na.rm = TRUE."}]}];
+
+const KW=/^(def|return|if|elif|else|for|while|in|and|or|not|is|True|False|None|import|as|from|lambda)$/;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function hl(src){
+  return src.split("\n").map(line=>{
+    let out="",i=0;
+    const re=/(#.*$)|(f?"(?:[^"\\]|\\.)*"|f?'(?:[^'\\]|\\.)*')|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_.][\w.]*(?=\())|(\b[A-Za-z_][\w.]*\b)/g;
+    let m;
+    while((m=re.exec(line))){
+      out+=esc(line.slice(i,m.index));
+      if(m[1])out+=`<span class="cm">${esc(m[1])}</span>`;
+      else if(m[2])out+=`<span class="s">${esc(m[2])}</span>`;
+      else if(m[3])out+=`<span class="m">${esc(m[3])}</span>`;
+      else if(m[4])out+=KW.test(m[4])?`<span class="k">${esc(m[4])}</span>`:`<span class="f">${esc(m[4])}</span>`;
+      else out+=KW.test(m[5])?`<span class="k">${esc(m[5])}</span>`:esc(m[5]);
+      i=m.index+m[0].length;
+    }
+    return out+esc(line.slice(i));
+  }).join("\n");
+}
+
+let S={best:{},xp:0};
+try{const r=JSON.parse(localStorage.getItem("readpy-v1")||"null");if(r&&r.best)S=r}catch(e){}
+const save=()=>{try{localStorage.setItem("readpy-v1",JSON.stringify(S))}catch(e){}};
+
+const $=id=>document.getElementById(id);
+const vPath=$("v-path"),vPlan=$("v-plan"),vPlay=$("v-play");
+
+function stats(){
+  const st=Object.values(S.best).reduce((a,b)=>a+b,0);
+  $("xp").textContent=S.xp;$("stars").textContent=st;$("done").textContent=Object.keys(S.best).length;
+}
+const unlocked=i=>i===0||S.best[i-1]!=null;
+const starStr=n=>"★".repeat(n)+"☆".repeat(3-n);
+
+function renderPath(){
+  const wks=["Week 1 · Read the basics","Week 2 · Make decisions","Week 3 · Build and tabulate","Week 4 · Real-world code"];
+  let html="",last=0;
+  LV.forEach((l,i)=>{
+    if(l.w!==last){html+=`<div class="wk">${wks[l.w-1]}</div>`;last=l.w}
+    const b=S.best[i],lock=!unlocked(i);
+    html+=`<button class="lv${lock?" lock":""}${b!=null?" won":""}" data-i="${i}" ${lock?'aria-disabled="true"':""}>
+      <span class="n">${i+1}</span><span><h3>${esc(l.t)}</h3><small>${l.qs.length} questions${lock?" · finish the level above to unlock":""}</small></span>
+      <span class="st">${b!=null?starStr(b):""}</span></button>`;
+  });
+  vPath.innerHTML=html+`<p class="note">Stars = hearts left when you finish. Replay any level to improve.</p>`;
+}
+vPath.addEventListener("click",e=>{const b=e.target.closest(".lv");if(!b||b.classList.contains("lock"))return;start(+b.dataset.i)});
+
+function renderPlan(){
+  const W=[
+    ["Week 1 · Read the basics","Levels 1–3",["Variables, strings vs numbers, comments, print()","Lists, len(), sum(), append()","Indexing from 0, negative indexes, slices"],"Open Google Colab and type each concept card’s example yourself."],
+    ["Week 2 · Make decisions","Levels 4–6",["Strings, f-strings and methods","Comparisons, and/or/not, if/elif/else, indentation","for, range(), enumerate(), list comprehensions"],"Pick any 10-line snippet and trace one variable through it on paper."],
+    ["Week 3 · Build and organise","Levels 7–8",["def, return (and the None trap), defaults, scope","Dictionaries: keys, get(), items()"],"Write a function that takes a dict of prices and returns the total. Ask an AI to review it, then explain its feedback back in your own words."],
+    ["Week 4 · Real-world code","Levels 9–10",["pandas: DataFrame, columns, filtering, groupby","Aliasing, type errors, indentation bugs and other AI slips"],"Final project: ask an AI to analyse a CSV you care about with pandas. Before running it, write a # comment above every line saying what it does. Then run it and check."]
+  ];
+  vPlan.innerHTML=`<div class="plan"><h2>Four weeks, 15 minutes a day</h2>
+  <p>The goal is to read Python confidently, not memorise it. Use the game for two or three levels a week. Spend the rest of the time reading real code, one line at a time.</p>
+  ${W.map(w=>`<div class="wkc"><h3>${w[0]}</h3><small class="note">${w[1]}</small><ul>${w[2].map(x=>`<li>${x}</li>`).join("")}</ul><p><b>Practice:</b> ${w[3]}</p></div>`).join("")}
+  <h2 style="font-size:24px;margin-top:22px">How to read any Python script</h2>
+  <div class="pass">${[
+    ["Find the inputs","Look at the imports and anything that loads data, like open() or pd.read_csv(). What comes in?"],
+    ["Follow one variable","Pick a name on the left of = and trace each place it changes."],
+    ["Watch the indentation","Indented lines belong to the if, for or def above them. That shape is the program’s logic."],
+    ["Predict, then run","Guess the output before you press Run. When you’re wrong, that’s where you learn."]
+  ].map((p,i)=>`<div><span>${i+1}</span><p style="margin:0"><b>${p[0]}.</b> ${p[1]}</p></div>`).join("")}</div>
+  <h2 style="font-size:24px;margin-top:22px">Free places to practise</h2>
+  <ul><li><a href="https://colab.research.google.com">Google Colab</a>: Python notebooks in your browser, pandas included</li>
+  <li><a href="https://automatetheboringstuff.com">Automate the Boring Stuff</a>: free beginner book</li>
+  <li><a href="https://wesmckinney.com/book/">Python for Data Analysis</a>: free pandas book for week 4 and beyond</li></ul>
+  <button class="reset" id="reset">Reset my progress</button></div>`;
+}
+vPlan.addEventListener("click",e=>{
+  if(e.target.id!=="reset")return;
+  if(e.target.dataset.sure){S={best:{},xp:0};save();stats();renderPath();e.target.textContent="Progress cleared";delete e.target.dataset.sure;return}
+  e.target.dataset.sure=1;e.target.textContent="Tap again to confirm reset";
+});
+
+let G=null;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function start(i){
+  G={i,q:0,h:3,phase:"learn"};show("play");drawPlay();
+}
+function drawPlay(){
+  const L=LV[G.i];
+  const top=`<div class="top"><button class="x" id="quit" aria-label="Back to path">×</button><div class="bar"><i style="width:${G.phase==="learn"?0:G.q/L.qs.length*100}%"></i></div><span class="hearts" aria-label="${G.h} hearts">${"♥".repeat(G.h)}${"♡".repeat(3-G.h)}</span></div>`;
+  if(G.phase==="learn"){
+    vPlay.innerHTML=top+`<div class="learn"><div class="kind">Level ${G.i+1} · Key idea</div><h2>${esc(L.t)}</h2><ul>${L.learn.map(x=>`<li>${x}</li>`).join("")}</ul><pre class="c">${hl(L.ex)}</pre></div><button class="go" id="next">Start questions</button>`;
+    return;
+  }
+  if(G.phase==="end"){
+    const won=G.h>0;
+    if(won){const prev=S.best[G.i];if(prev==null||G.h>prev)S.best[G.i]=G.h;save();stats()}
+    vPlay.innerHTML=`<div class="end"><h2>${won?"Level complete":"Out of hearts"}</h2><div class="big">${won?starStr(G.h):"♡♡♡"}</div><p>${won?(G.i<LV.length-1?"Next level unlocked.":"You finished every level. Try the capstone in the plan."):"Every miss is a lesson. Reread the concept card and try again."}</p></div>
+    <button class="go" id="${won?"home":"retry"}">${won?"Back to path":"Try again"}</button>`;
+    return;
+  }
+  const Q=L.qs[G.q];
+  if(!G.opts)G.opts=shuffle([Q.a,...Q.o]);
+  vPlay.innerHTML=top+`<div class="kind">${esc(Q.k)} · ${G.q+1} of ${L.qs.length}</div><div class="q">${esc(Q.q)}</div><pre class="c">${hl(Q.c)}</pre>
+  <div class="opts">${G.opts.map((o,j)=>`<button class="opt${Q.pl&&!/^\[|^Error/.test(o)?" pl":""}" data-j="${j}">${esc(o)}</button>`).join("")}</div><div id="fbx"></div>`;
+}
+vPlay.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.id==="quit"||t.id==="home"){G=null;show("path");return}
+  if(t.id==="retry"){start(G.i);return}
+  if(t.id==="next"){
+    if(G.phase==="learn"){G.phase="q"}
+    else if(G.h===0||G.q>=LV[G.i].qs.length-1){G.q++;G.phase="end"}
+    else{G.q++;G.opts=null}
+    drawPlay();window.scrollTo(0,0);return;
+  }
+  if(t.classList.contains("opt")&&!G.answered){
+    const Q=LV[G.i].qs[G.q],pick=G.opts[+t.dataset.j],ok=pick===Q.a;
+    G.answered=1;
+    vPlay.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const v=G.opts[+b.dataset.j];if(v===Q.a)b.classList.add("ok");else if(b===t)b.classList.add("no")});
+    if(ok)S.xp+=10;else G.h--;
+    save();stats();
+    vPlay.querySelector(".hearts").textContent="♥".repeat(G.h)+"♡".repeat(3-G.h);
+    $("fbx").innerHTML=`<div class="fb${ok?"":" bad"}"><b>${ok?"Correct, +10 XP":G.h?"Not quite":"Not quite, and that was your last heart"}</b>${esc(Q.e)}</div><button class="go" id="next">${G.h===0||G.q>=LV[G.i].qs.length-1?"Finish":"Continue"}</button>`;
+    G.answered=0;$("next").scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+});
+
+function show(v){
+  vPath.hidden=v!=="path";vPlan.hidden=v!=="plan";vPlay.hidden=v!=="play";
+  $("t-path").setAttribute("aria-current",v==="path"||v==="play");$("t-plan").setAttribute("aria-current",v==="plan");
+  if(v==="path")renderPath();if(v==="plan")renderPlan();
+}
+$("t-path").addEventListener("click",()=>{G=null;show("path")});
+$("t-plan").addEventListener("click",()=>show("plan"));
+
+stats();show("path");
+}
+</script>
+</body>
+</html>

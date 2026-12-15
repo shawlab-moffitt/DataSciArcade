@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stats Sense</title>
+<meta name="claude:search" content="A mobile quiz game that introduces basic statistics: mean and median, spread, distributions, z-scores, probability, sampling bias, correlation, confidence intervals, p-values and common traps in AI-written analyses. Ten levels with concept cards, hearts, stars and a four-week plan. Part of DataArcade.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1a30);--ink:light-dark(#14213d,#eef2fa);--mut:light-dark(#5b6782,#a6b3cc);--blue:#d9480f;--deep:light-dark(#b23c0b,#6b2507);--card:light-dark(#eef3fb,#16284a);--line:light-dark(#d4ddec,#26395e);--acc:#ffc83d;--ok:#1f9d55;--bad:#e0453a;--code:light-dark(#0f1b33,#081226)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sora,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+pre{overflow-x:auto;margin:0}code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.home{display:inline-block;color:#fff;font-weight:600;font-size:14px;text-decoration:none;background:rgba(255,255,255,.14);border-radius:99px;padding:8px 14px;margin-bottom:12px}
+header{background:var(--deep);color:#fff;padding:18px 0 22px}
+header .wrap{display:flex;align-items:center;gap:14px}
+header h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em}
+header p{margin:4px 0 0;color:#cfe0ff;font-size:15px}
+.stats{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.12);border-radius:99px;padding:6px 12px;font-size:14px;font-weight:600}
+.pill b{color:var(--acc)}
+#bird{flex:none;width:76px;height:76px}
+</style>
+<header>
+  <div class="wrap" style="display:block"><a class="home" href="../index.html">← DataArcade</a></div>
+  <div class="wrap">
+    <svg id="bird" viewBox="0 0 80 80" aria-hidden="true">
+      <ellipse cx="40" cy="46" rx="26" ry="28" fill="#ff922b"/>
+      <path d="M18 24 L24 10 L32 22Z M62 24 L56 10 L48 22Z" fill="#ff922b"/>
+      <ellipse cx="40" cy="56" rx="15" ry="14" fill="#ffe8cc"/>
+      <rect x="32" y="56" width="4" height="8" fill="#e8590c"/><rect x="38" y="50" width="4" height="14" fill="#e8590c"/><rect x="44" y="53" width="4" height="11" fill="#e8590c"/>
+      <circle cx="30" cy="34" r="9" fill="#fff"/><circle cx="50" cy="34" r="9" fill="#fff"/>
+      <circle cx="31" cy="35" r="4" fill="#14213d"/><circle cx="51" cy="35" r="4" fill="#14213d"/>
+      <path d="M37 41 L43 41 L40 47Z" fill="#ffd43b"/>
+    </svg>
+    <div>
+      <h1>Stats Sense</h1>
+      <p>Sigma the owl never trusts a number until she knows where it came from.</p>
+      <div class="stats"><span class="pill">XP <b id="xp">0</b></span><span class="pill">Stars <b id="stars">0</b>/30</span><span class="pill">Levels <b id="done">0</b>/10</span></div>
+    </div>
+  </div>
+</header>
+
+<style>
+main{padding:20px 0}
+.lv{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;min-height:44px}
+.lv .n{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;background:var(--blue);color:#fff}
+.lv.lock{opacity:.5;cursor:not-allowed}.lv.lock .n{background:var(--mut)}
+.lv.won .n{background:var(--acc);color:#14213d}
+.lv h3{font-size:17px}.lv small{color:var(--mut);display:block;font-size:14px}
+.lv .st{font-size:18px;color:var(--acc);letter-spacing:2px;white-space:nowrap}
+.wk{font-weight:600;color:var(--mut);font-size:14px;margin:18px 0 8px}
+.note{font-size:13px;color:var(--mut)}
+</style>
+<main class="wrap">
+  <section id="v-path"></section>
+  <section id="v-plan" hidden></section>
+  <section id="v-play" hidden></section>
+</main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--deep);display:flex;justify-content:center;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:220px;min-height:48px;border-radius:12px;background:transparent;color:#cfe0ff;font-weight:600}
+nav button[aria-current=true]{background:rgba(255,255,255,.14);color:#fff}
+</style>
+<nav><button id="t-path" aria-current="true">Path</button><button id="t-plan">Learning plan</button></nav>
+
+<style>
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.top .x{min-width:44px;min-height:44px;border-radius:12px;background:var(--card);font-size:22px}
+.bar{flex:1;height:12px;background:var(--card);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.hearts{font-size:20px;color:var(--bad);white-space:nowrap}
+.kind{font-size:14px;font-weight:600;color:var(--blue);margin-bottom:6px}
+.q{font-size:20px;font-weight:600;margin-bottom:12px}
+pre.c{background:var(--code);color:#e6edf8;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.6;margin-bottom:16px}
+.k{color:#ff9ec7}.s{color:#9fe58a}.m{color:#ffc83d}.cm{color:#7d8db0;font-style:italic}.f{color:#7cc4ff}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:52px;font-family:"JetBrains Mono",monospace;font-size:15px;white-space:pre-wrap}
+.opt.pl{font-family:Sora,sans-serif}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--card))}
+.fb{margin-top:14px;border-radius:14px;padding:14px 16px;border-left:6px solid var(--ok);background:var(--card)}
+.fb.bad{border-color:var(--bad)}
+.fb b{display:block;margin-bottom:4px}
+.go{display:block;width:100%;margin-top:14px;min-height:52px;border-radius:14px;background:var(--blue);color:#fff;font-weight:800;font-size:17px}
+.learn{background:var(--card);border-radius:18px;padding:18px}
+.learn h2{font-size:28px;margin-bottom:8px}
+.learn ul{padding-left:20px;margin:10px 0}
+.end{text-align:center;padding:20px 0}
+.end h2{font-size:34px}.end .big{font-size:44px;color:var(--acc);letter-spacing:6px;margin:10px 0}
+</style>
+
+<style>
+.plan h2{font-size:28px;margin-bottom:6px}
+.wkc{background:var(--card);border-radius:16px;padding:16px;margin:12px 0;border-top:6px solid var(--blue)}
+.wkc h3{font-size:19px;margin-bottom:6px}
+.wkc ul{margin:6px 0 0;padding-left:20px}
+.pass{display:grid;gap:8px;margin:12px 0}
+.pass div{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start;background:var(--card);border-radius:12px;padding:10px 12px}
+.pass span{width:36px;height:36px;border-radius:50%;background:var(--acc);color:#14213d;display:grid;place-items:center;font-weight:800}
+.plan a{color:var(--blue);font-weight:600}
+.reset{background:transparent;color:var(--mut);text-decoration:underline;min-height:44px;margin-top:10px}
+</style>
+
+<script>
+{
+const LV=[{"t": "Center: mean, median, mode", "w": 1, "learn": ["The <b>mean<\/b> is the average: add everything up and divide by the count.", "The <b>median<\/b> is the middle value once the data is sorted.", "The <b>mode<\/b> is the most common value.", "One extreme value (an <b>outlier<\/b>) drags the mean but barely moves the median."], "ex": "data = [2, 3, 3, 5, 12]\nmean   = 25 / 5 = 5\nmedian = 3   (middle of 5 values)\nmode   = 3   (appears twice)", "qs": [{"k": "Compute", "q": "What is printed?", "c": "import statistics as st\ndata = [2, 3, 3, 5, 12]\nprint(st.mean(data))", "a": "5", "o": ["3", "12", "25"], "e": "2 + 3 + 3 + 5 + 12 = 25, divided by 5 values gives 5."}, {"k": "Compute", "q": "Same data. What is printed?", "c": "print(st.median(data))", "a": "3", "o": ["5", "2", "4"], "e": "Sorted, the middle (3rd of 5) value is 3."}, {"k": "Compute", "q": "What is printed?", "c": "print(st.median([1, 2, 3, 4]))", "a": "2.5", "o": ["2", "3", "10"], "e": "With an even count, the median is halfway between the two middle values: (2 + 3) / 2."}, {"k": "Think", "q": "Five salaries: $40k, $45k, $50k, $55k and $1M. Which best describes a typical salary?", "c": "", "a": "The median, $50k", "o": ["The mean, $238k", "The maximum, $1M", "The range, $960k"], "e": "The $1M outlier pulls the mean far above what most people earn. The median ignores how extreme the top value is.", "pl": 1}, {"k": "Think", "q": "A news story says “the average home price rose”. Prices are skewed by a few mansions. Which figure would you ask for?", "c": "", "a": "The median home price", "o": ["The mode of addresses", "The total of all prices", "The most expensive sale"], "e": "For skewed data like prices and incomes, the median is the more honest “typical” value.", "pl": 1}]}, {"t": "Spread: range & SD", "w": 1, "learn": ["The <b>range<\/b> is max minus min. It’s simple but swayed by outliers.", "The <b>standard deviation (SD)<\/b> is roughly the typical distance from the mean.", "SD of 0 means every value is identical.", "The <b>IQR<\/b> is the spread of the middle 50% of values (75th minus 25th percentile)."], "ex": "Class A scores: 68 70 72   → SD ≈ 2\nClass B scores: 50 70 90   → SD ≈ 16\nSame mean (70), very different spread.", "qs": [{"k": "Compute", "q": "What is printed?", "c": "data = [4, 8, 6, 2]\nprint(max(data) - min(data))", "a": "6", "o": ["8", "4", "20"], "e": "The range is 8 − 2 = 6."}, {"k": "Compute", "q": "What is printed?", "c": "import statistics as st\nprint(st.pstdev([5, 5, 5, 5]))", "a": "0.0", "o": ["5.0", "1.0", "20.0"], "e": "No value differs from the mean, so there’s no spread at all."}, {"k": "Compute", "q": "What is printed?", "c": "import statistics as st\nprint(st.pstdev([2, 4, 4, 4, 5, 5, 7, 9]))", "a": "2.0", "o": ["5.0", "4.0", "7.0"], "e": "The mean is 5 and the values sit about 2 away from it on average (precisely: the square root of the average squared distance)."}, {"k": "Think", "q": "Two classes both average 70. Class A has SD 2, Class B has SD 15. What does that tell you?", "c": "", "a": "Class B’s scores are much more spread out", "o": ["Class B scored higher overall", "Class A has more students", "Class A’s test was harder"], "e": "SD measures spread, not level. Class A’s students all scored near 70; Class B’s ranged widely.", "pl": 1}, {"k": "Think", "q": "What does the IQR (interquartile range) describe?", "c": "", "a": "The spread of the middle 50% of the data", "o": ["The gap between max and min", "The average value", "How many outliers there are"], "e": "IQR = 75th percentile − 25th percentile. Because it ignores the extremes, it isn’t thrown off by outliers.", "pl": 1}]}, {"t": "Distributions & shape", "w": 1, "learn": ["A <b>distribution<\/b> shows how often each value appears. A histogram draws it.", "The <b>normal<\/b> (bell) curve: about 68% of values fall within 1 SD of the mean and 95% within 2 SD.", "<b>Right-skewed<\/b> data has a long tail of big values (incomes, wait times). Its mean sits above the median.", "Two peaks (<b>bimodal<\/b>) often means two different groups are mixed together."], "ex": "Heights: mean 170 cm, SD 10\n68% between 160 and 180\n95% between 150 and 190", "qs": [{"k": "Think", "q": "For normally distributed data, roughly what share falls within 1 SD of the mean?", "c": "", "a": "About 68%", "o": ["About 50%", "About 95%", "About 99.7%"], "e": "The 68–95–99.7 rule: 1, 2 and 3 SDs from the mean.", "pl": 1}, {"k": "Compute", "q": "Adult heights: mean 170 cm, SD 10, normally distributed. About 95% of people are between…", "c": "", "a": "150 and 190 cm", "o": ["160 and 180 cm", "165 and 175 cm", "140 and 200 cm"], "e": "95% is within 2 SDs: 170 ± 20.", "pl": 1}, {"k": "Think", "q": "Household incomes are right-skewed. How do the mean and median compare?", "c": "", "a": "The mean is higher than the median", "o": ["They are equal", "The median is higher than the mean", "The mean is always zero"], "e": "The long tail of very high incomes pulls the mean up, while the median stays with the middle household.", "pl": 1}, {"k": "Think", "q": "A histogram of customer ages shows two clear peaks, at 22 and 55. What’s the most useful next thought?", "c": "", "a": "There may be two distinct customer groups", "o": ["The data must be wrong", "The average age (about 38) is typical", "The data is normally distributed"], "e": "A bimodal shape suggests two populations. The mean would land in the gap, where few customers actually are.", "pl": 1}]}, {"t": "Z-scores & percentiles", "w": 2, "learn": ["A <b>z-score<\/b> says how many SDs a value is from the mean: <code>z = (x − mean) / SD<\/code>.", "z = 0 is exactly average; z = −1 is one SD below.", "z-scores let you compare things measured on different scales.", "The <b>90th percentile<\/b> means higher than about 90% of values."], "ex": "Test mean 70, SD 5\nYou scored 80\nz = (80 − 70) / 5 = 2  → 2 SDs above average", "qs": [{"k": "Compute", "q": "What is printed?", "c": "mean, sd = 70, 5\nx = 80\nprint((x - mean) / sd)", "a": "2.0", "o": ["10.0", "0.5", "16.0"], "e": "80 is 10 points above the mean, and 10 / 5 = 2 SDs."}, {"k": "Think", "q": "Ann’s math score has z = 1.5 and her reading score has z = 0.5. Where did she do better relative to classmates?", "c": "", "a": "Math", "o": ["Reading", "Equal in both", "Can’t compare different tests"], "e": "z-scores put both tests on the same scale. 1.5 SDs above average beats 0.5.", "pl": 1}, {"k": "Think", "q": "A baby’s weight is at the 90th percentile. What does that mean?", "c": "", "a": "Heavier than about 90% of babies the same age", "o": ["90% of a healthy weight", "Weighs 90% of the average", "Lighter than 90% of babies"], "e": "Percentiles rank a value against others. They aren’t a score out of 100.", "pl": 1}, {"k": "Compute", "q": "What is printed?", "c": "mean, sd = 50, 10\nprint((35 - mean) / sd)", "a": "-1.5", "o": ["1.5", "-15.0", "3.5"], "e": "35 is 15 below the mean, which is 1.5 SDs. Negative means below average."}]}, {"t": "Probability", "w": 2, "learn": ["Probability runs from 0 (impossible) to 1 (certain).", "P(not A) = 1 − P(A).", "For <b>independent<\/b> events, P(A and B) = P(A) × P(B).", "Coins and dice have no memory. Past results don’t change the next one."], "ex": "Fair coin, two flips\nP(heads, heads) = 0.5 × 0.5 = 0.25", "qs": [{"k": "Compute", "q": "Roll a fair six-sided die. What’s the probability of an even number?", "c": "", "a": "1/2", "o": ["1/6", "1/3", "2/3"], "e": "Three of six faces (2, 4, 6) are even: 3/6 = 1/2.", "pl": 1}, {"k": "Compute", "q": "The chance of rain tomorrow is 0.3. What’s the chance of no rain?", "c": "", "a": "0.7", "o": ["0.3", "0.03", "1.3"], "e": "P(not A) = 1 − P(A) = 1 − 0.3.", "pl": 1}, {"k": "Think", "q": "A fair coin lands heads five times in a row. What’s the chance the next flip is heads?", "c": "", "a": "1/2", "o": ["Less than 1/2, tails is “due”", "More than 1/2, it’s on a streak", "1/32"], "e": "Each flip is independent. Believing tails is “due” is the gambler’s fallacy.", "pl": 1}, {"k": "Compute", "q": "A game pays $10 with probability 0.2 and $0 otherwise. What is printed?", "c": "expected = 10 * 0.2 + 0 * 0.8\nprint(expected)", "a": "2.0", "o": ["10.0", "8.0", "5.0"], "e": "The expected value is the average payout over many plays: $2 per game."}]}, {"t": "Samples & bias", "w": 2, "learn": ["The <b>population<\/b> is everyone you care about; a <b>sample<\/b> is the part you actually measure.", "A <b>random<\/b> sample gives everyone the same chance of being picked.", "<b>Selection bias<\/b>: the way you collect data skews who ends up in it.", "Bigger random samples give estimates that vary less, but a biased sample stays biased however big it gets."], "ex": "Population: all 50,000 customers\nSample:     500 picked at random\nGoal:       estimate satisfaction for all 50,000", "qs": [{"k": "Think", "q": "To learn how much the average adult exercises, a researcher surveys people at a gym. What’s the problem?", "c": "", "a": "Selection bias: gym-goers exercise more than average", "o": ["The sample is too random", "Surveys can’t measure exercise", "Nothing, if the sample is large"], "e": "The way people were chosen guarantees an unrepresentative sample. More gym-goers wouldn’t fix it.", "pl": 1}, {"k": "Think", "q": "Why do larger random samples give more reliable estimates?", "c": "", "a": "Random quirks average out, so estimates vary less", "o": ["They remove all bias", "They always include everyone", "They make the mean bigger"], "e": "Sampling error shrinks as samples grow. Bias from bad collection does not.", "pl": 1}, {"k": "Think", "q": "In WWII, engineers studied bullet holes on returning planes. Where should armour go?", "c": "", "a": "Where returning planes had no holes", "o": ["Where most holes were", "Evenly everywhere", "Only on the wings"], "e": "Survivorship bias: planes hit in those spots didn’t make it back to be counted.", "pl": 1}, {"k": "Think", "q": "An app asks users to rate it after they finish a purchase. The ratings are probably…", "c": "", "a": "Biased upward: unhappy users often left before buying", "o": ["A perfect random sample", "Biased downward", "Unbiased because they’re real users"], "e": "Only people who completed a purchase get asked. That filters out many frustrated users.", "pl": 1}]}, {"t": "Correlation", "w": 3, "learn": ["The <b>correlation<\/b> r runs from −1 to +1 and measures how tightly two things move together in a straight line.", "r near +1: both rise together. Near −1: one rises as the other falls. Near 0: no linear pattern.", "<b>Correlation is not causation.<\/b> A hidden third factor (a <b>confounder<\/b>) can drive both.", "r = 0 can still hide a curved relationship. Always plot the data."], "ex": "Ice-cream sales vs drownings: r ≈ 0.8\nConfounder: hot weather drives both.", "qs": [{"k": "Think", "q": "Hours of TV and exam score have r = −0.9. What does that mean?", "c": "", "a": "A strong negative relationship: more TV, lower scores", "o": ["TV causes lower scores", "A weak relationship", "90% of students watch TV"], "e": "−0.9 is strong and negative. It describes a pattern, not a cause.", "pl": 1}, {"k": "Think", "q": "Ice-cream sales and drownings are correlated. Most likely explanation?", "c": "", "a": "Hot weather increases both", "o": ["Ice cream causes drowning", "Drowning increases ice-cream sales", "It must be a data error"], "e": "Hot weather is the confounder: more swimming and more ice cream.", "pl": 1}, {"k": "Compute", "q": "What is printed?", "c": "import statistics as st\nx = [1, 2, 3, 4]\ny = [2, 4, 6, 8]\nprint(st.correlation(x, y))", "a": "1.0", "o": ["2.0", "0.5", "0.0"], "e": "y is exactly 2 × x: a perfect positive straight line."}, {"k": "Think", "q": "A scatterplot forms a clear U-shape, but r ≈ 0. What’s true?", "c": "", "a": "There is a relationship, just not a straight-line one", "o": ["The variables are unrelated", "r must be miscalculated", "The relationship is negative"], "e": "r only measures straight-line relationships. Always look at the plot.", "pl": 1}]}, {"t": "Confidence intervals", "w": 3, "learn": ["A sample estimate is never exact. A <b>confidence interval<\/b> gives a range of plausible values.", "“52% ± 3%” means 49% to 55%. The ± part is the <b>margin of error<\/b>.", "Larger samples give narrower intervals.", "A 95% interval comes from a method that captures the true value in about 95% of samples."], "ex": "Poll of 1,000 voters\nSupport: 52% ± 3%  (95% confidence)\nPlausible true support: 49% to 55%", "qs": [{"k": "Compute", "q": "A poll says 52% ± 3%. What range is plausible for the true value?", "c": "", "a": "49% to 55%", "o": ["52% exactly", "50% to 54%", "3% to 52%"], "e": "Subtract and add the margin of error: 52 − 3 and 52 + 3.", "pl": 1}, {"k": "Think", "q": "Candidate A polls 48% and B polls 50%, each ± 3%. Who is ahead?", "c": "", "a": "Too close to call", "o": ["B, clearly", "A, clearly", "B by exactly 2 points"], "e": "The intervals (45–51 and 47–53) overlap a lot. The poll can’t separate them.", "pl": 1}, {"k": "Think", "q": "You survey 4× as many people. What happens to the margin of error?", "c": "", "a": "It gets smaller (about half)", "o": ["It gets 4× bigger", "It stays the same", "It disappears"], "e": "The margin of error shrinks with the square root of the sample size, so 4× the data roughly halves it.", "pl": 1}, {"k": "Think", "q": "Which statement about a 95% confidence interval is best?", "c": "", "a": "The method captures the true value in about 95% of samples", "o": ["95% of the data falls inside it", "The estimate is 95% correct", "There’s a 5% chance the data is wrong"], "e": "The 95% describes the method’s long-run hit rate, not where the data points lie.", "pl": 1}]}, {"t": "Hypothesis tests & p-values", "w": 4, "learn": ["The <b>null hypothesis<\/b> says there’s no effect or no difference.", "The <b>p-value<\/b> is how surprising your data would be <i>if<\/i> the null were true.", "A small p (often below 0.05) is called <b>statistically significant<\/b>.", "Significant doesn’t mean important. Huge samples make tiny effects significant."], "ex": "Null: new button = old button\nResult: +0.4% clicks, p = 0.03\nSurprising if no difference… but is 0.4% worth it?", "qs": [{"k": "Think", "q": "You test whether a new drug lowers blood pressure. What is the null hypothesis?", "c": "", "a": "The drug has no effect on blood pressure", "o": ["The drug lowers blood pressure", "The drug raises blood pressure", "The study is biased"], "e": "The null is the “nothing’s going on” claim that you try to find evidence against.", "pl": 1}, {"k": "Think", "q": "What does p = 0.03 mean?", "c": "", "a": "Results this extreme would be rare (3%) if there were no real effect", "o": ["There’s a 3% chance the null is true", "The effect is 3% big", "The result is 97% certain"], "e": "The p-value is about the data, assuming the null. It isn’t the probability that the null is true.", "pl": 1}, {"k": "Think", "q": "With 2 million users, a redesign raises time on page by 0.1 seconds, p < 0.001. Fair summary?", "c": "", "a": "Statistically significant but practically tiny", "o": ["A huge, important improvement", "Not significant", "Proof the redesign is better in every way"], "e": "Always look at the effect size, not just the p-value.", "pl": 1}, {"k": "Compute", "q": "You run 20 tests where nothing is really going on, each at p < 0.05. How many “significant” results do you expect by chance?", "c": "print(20 * 0.05)", "a": "1.0", "o": ["0.0", "5.0", "20.0"], "e": "Test enough things and some will look significant by luck: the multiple-comparisons problem."}]}, {"t": "Traps in AI-written analyses", "w": 4, "learn": ["Check how averages are combined: an average of averages ignores group sizes.", "“Up 2 points” (percentage points) is not the same as “up 2%”.", "A chart’s y-axis that doesn’t start at 0 can make small differences look huge.", "<b>Simpson’s paradox<\/b>: a trend in every group can reverse when the groups are combined."], "ex": "Rate rose from 10% to 12%\n= +2 percentage points\n= a 20% relative increase", "qs": [{"k": "Spot the bug", "q": "Team A: 2 people averaging 90. Team B: 8 people averaging 50. An AI reports the overall average as (90 + 50) / 2 = 70. What’s the true overall average?", "c": "print((2 * 90 + 8 * 50) / 10)", "a": "58.0", "o": ["70.0", "140.0", "50.0"], "e": "Weight each team by its size. An average of averages treats the 2-person team as if it were as big as the 8-person team."}, {"k": "Compute", "q": "Conversion went from 10% to 12%. What relative increase is printed?", "c": "print((12 - 10) / 10 * 100)", "a": "20.0", "o": ["2.0", "12.0", "120.0"], "e": "It’s a 2 percentage-point rise but a 20% relative increase. Reports often blur the two."}, {"k": "Spot the bug", "q": "An AI summary says “Customers who use the app spend more, so the app makes people spend more.” What’s the flaw?", "c": "", "a": "It treats a correlation as a cause", "o": ["The sample is too big", "Spending can’t be measured", "Apps never affect spending"], "e": "Big spenders may simply be more likely to install the app. Proving cause needs an experiment, such as an A/B test.", "pl": 1}, {"k": "Think", "q": "A bar chart’s y-axis starts at 95, so a 96 vs 98 difference looks huge. What’s happening?", "c": "", "a": "A truncated axis exaggerates the difference", "o": ["The data is wrong", "98 is double 96", "The chart is fine"], "e": "Bars should start at 0. Check the axis before reacting to a chart.", "pl": 1}, {"k": "Think", "q": "A treatment works better for both men and women separately, yet worse when everyone is combined. This is…", "c": "", "a": "Simpson’s paradox", "o": ["A calculation error", "Survivorship bias", "The gambler’s fallacy"], "e": "It happens when groups differ in size and mix. Look at the subgroups before trusting a combined number.", "pl": 1}]}];
+
+const KW=/^(def|return|if|elif|else|for|while|in|and|or|not|is|True|False|None|import|as|from|lambda)$/;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function hl(src){
+  return src.split("\n").map(line=>{
+    let out="",i=0;
+    const re=/(#.*$)|(f?"(?:[^"\\]|\\.)*"|f?'(?:[^'\\]|\\.)*')|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_.][\w.]*(?=\())|(\b[A-Za-z_][\w.]*\b)/g;
+    let m;
+    while((m=re.exec(line))){
+      out+=esc(line.slice(i,m.index));
+      if(m[1])out+=`<span class="cm">${esc(m[1])}</span>`;
+      else if(m[2])out+=`<span class="s">${esc(m[2])}</span>`;
+      else if(m[3])out+=`<span class="m">${esc(m[3])}</span>`;
+      else if(m[4])out+=KW.test(m[4])?`<span class="k">${esc(m[4])}</span>`:`<span class="f">${esc(m[4])}</span>`;
+      else out+=KW.test(m[5])?`<span class="k">${esc(m[5])}</span>`:esc(m[5]);
+      i=m.index+m[0].length;
+    }
+    return out+esc(line.slice(i));
+  }).join("\n");
+}
+
+let S={best:{},xp:0};
+try{const r=JSON.parse(localStorage.getItem("readstats-v1")||"null");if(r&&r.best)S=r}catch(e){}
+const save=()=>{try{localStorage.setItem("readstats-v1",JSON.stringify(S))}catch(e){}};
+
+const $=id=>document.getElementById(id);
+const vPath=$("v-path"),vPlan=$("v-plan"),vPlay=$("v-play");
+
+function stats(){
+  const st=Object.values(S.best).reduce((a,b)=>a+b,0);
+  $("xp").textContent=S.xp;$("stars").textContent=st;$("done").textContent=Object.keys(S.best).length;
+}
+const unlocked=i=>i===0||S.best[i-1]!=null;
+const starStr=n=>"★".repeat(n)+"☆".repeat(3-n);
+
+function renderPath(){
+  const wks=["Week 1 · Read the basics","Week 2 · Make decisions","Week 3 · Build and tabulate","Week 4 · Real-world code"];
+  let html="",last=0;
+  LV.forEach((l,i)=>{
+    if(l.w!==last){html+=`<div class="wk">${wks[l.w-1]}</div>`;last=l.w}
+    const b=S.best[i],lock=!unlocked(i);
+    html+=`<button class="lv${lock?" lock":""}${b!=null?" won":""}" data-i="${i}" ${lock?'aria-disabled="true"':""}>
+      <span class="n">${i+1}</span><span><h3>${esc(l.t)}</h3><small>${l.qs.length} questions${lock?" · finish the level above to unlock":""}</small></span>
+      <span class="st">${b!=null?starStr(b):""}</span></button>`;
+  });
+  vPath.innerHTML=html+`<p class="note">Stars = hearts left when you finish. Replay any level to improve.</p>`;
+}
+vPath.addEventListener("click",e=>{const b=e.target.closest(".lv");if(!b||b.classList.contains("lock"))return;start(+b.dataset.i)});
+
+function renderPlan(){
+  const W=[["Week 1 · Describe data", "Levels 1–3", ["Mean, median, mode and outliers", "Range, standard deviation, IQR", "Histograms, the normal curve, skew"], "Find a news story that quotes an “average”. Would the median tell a different story?"], ["Week 2 · Compare and chance", "Levels 4–6", ["z-scores and percentiles", "Probability rules and independence", "Samples, populations and bias"], "For one survey you see this week, write down who was asked and who was left out."], ["Week 3 · Relationships and uncertainty", "Levels 7–8", ["Correlation vs causation, confounders", "Confidence intervals and margin of error"], "Pick a poll and say in one sentence whether its result is clearer than its margin of error."], ["Week 4 · Decide with evidence", "Levels 9–10", ["Null hypothesis, p-values, effect size", "Weighted averages, percentage points, misleading charts, Simpson’s paradox"], "Final project: ask an AI to analyse a small dataset and write a summary. Then check its claims against the traps in level 10."]];
+  vPlan.innerHTML=`<div class="plan"><h2>Four weeks, 15 minutes a day</h2>
+  <p>The goal is to judge numbers confidently: spot when an average misleads, when a chart exaggerates, and when a “significant” result is really small. Play two or three levels a week, and spend the rest of the time questioning real statistics you come across.</p>
+  ${W.map(w=>`<div class="wkc"><h3>${w[0]}</h3><small class="note">${w[1]}</small><ul>${w[2].map(x=>`<li>${x}</li>`).join("")}</ul><p><b>Practice:</b> ${w[3]}</p></div>`).join("")}
+  <h2 style="font-size:24px;margin-top:22px">How to read any statistic</h2>
+  <div class="pass">${[["Ask what’s being averaged", "Mean or median? Of whom? Over what period?"], ["Ask how much it varies", "A single number hides the spread. Look for the SD, a range or the margin of error."], ["Ask where the data came from", "Who was sampled, who was missed, and could that skew the result?"], ["Ask what else could explain it", "Before accepting a cause, name one possible confounder."]].map((p,i)=>`<div><span>${i+1}</span><p style="margin:0"><b>${p[0]}.</b> ${p[1]}</p></div>`).join("")}</div>
+  <h2 style="font-size:24px;margin-top:22px">Free places to practise</h2>
+  <ul><li><a href="https://seeing-theory.brown.edu">Seeing Theory</a>: interactive visual intro to probability and statistics</li><li><a href="https://www.khanacademy.org/math/statistics-probability">Khan Academy statistics</a>: free lessons with practice</li><li><a href="https://www.openintro.org/book/os/">OpenIntro Statistics</a>: free textbook for going further</li></ul>
+  <button class="reset" id="reset">Reset my progress</button></div>`;
+}
+vPlan.addEventListener("click",e=>{
+  if(e.target.id!=="reset")return;
+  if(e.target.dataset.sure){S={best:{},xp:0};save();stats();renderPath();e.target.textContent="Progress cleared";delete e.target.dataset.sure;return}
+  e.target.dataset.sure=1;e.target.textContent="Tap again to confirm reset";
+});
+
+let G=null;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function start(i){
+  G={i,q:0,h:3,phase:"learn"};show("play");drawPlay();
+}
+function drawPlay(){
+  const L=LV[G.i];
+  const top=`<div class="top"><button class="x" id="quit" aria-label="Back to path">×</button><div class="bar"><i style="width:${G.phase==="learn"?0:G.q/L.qs.length*100}%"></i></div><span class="hearts" aria-label="${G.h} hearts">${"♥".repeat(G.h)}${"♡".repeat(3-G.h)}</span></div>`;
+  if(G.phase==="learn"){
+    vPlay.innerHTML=top+`<div class="learn"><div class="kind">Level ${G.i+1} · Key idea</div><h2>${esc(L.t)}</h2><ul>${L.learn.map(x=>`<li>${x}</li>`).join("")}</ul><pre class="c">${hl(L.ex)}</pre></div><button class="go" id="next">Start questions</button>`;
+    return;
+  }
+  if(G.phase==="end"){
+    const won=G.h>0;
+    if(won){const prev=S.best[G.i];if(prev==null||G.h>prev)S.best[G.i]=G.h;save();stats()}
+    vPlay.innerHTML=`<div class="end"><h2>${won?"Level complete":"Out of hearts"}</h2><div class="big">${won?starStr(G.h):"♡♡♡"}</div><p>${won?(G.i<LV.length-1?"Next level unlocked.":"You finished every level. Try the capstone in the plan."):"Every miss is a lesson. Reread the concept card and try again."}</p></div>
+    <button class="go" id="${won?"home":"retry"}">${won?"Back to path":"Try again"}</button>`;
+    return;
+  }
+  const Q=L.qs[G.q];
+  if(!G.opts)G.opts=shuffle([Q.a,...Q.o]);
+  vPlay.innerHTML=top+`<div class="kind">${esc(Q.k)} · ${G.q+1} of ${L.qs.length}</div><div class="q">${esc(Q.q)}</div>${Q.c?`<pre class="c">${hl(Q.c)}</pre>`:""}
+  <div class="opts">${G.opts.map((o,j)=>`<button class="opt${Q.pl&&!/^\[|^Error/.test(o)?" pl":""}" data-j="${j}">${esc(o)}</button>`).join("")}</div><div id="fbx"></div>`;
+}
+vPlay.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.id==="quit"||t.id==="home"){G=null;show("path");return}
+  if(t.id==="retry"){start(G.i);return}
+  if(t.id==="next"){
+    if(G.phase==="learn"){G.phase="q"}
+    else if(G.h===0||G.q>=LV[G.i].qs.length-1){G.q++;G.phase="end"}
+    else{G.q++;G.opts=null}
+    drawPlay();window.scrollTo(0,0);return;
+  }
+  if(t.classList.contains("opt")&&!G.answered){
+    const Q=LV[G.i].qs[G.q],pick=G.opts[+t.dataset.j],ok=pick===Q.a;
+    G.answered=1;
+    vPlay.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const v=G.opts[+b.dataset.j];if(v===Q.a)b.classList.add("ok");else if(b===t)b.classList.add("no")});
+    if(ok)S.xp+=10;else G.h--;
+    save();stats();
+    vPlay.querySelector(".hearts").textContent="♥".repeat(G.h)+"♡".repeat(3-G.h);
+    $("fbx").innerHTML=`<div class="fb${ok?"":" bad"}"><b>${ok?"Correct, +10 XP":G.h?"Not quite":"Not quite, and that was your last heart"}</b>${esc(Q.e)}</div><button class="go" id="next">${G.h===0||G.q>=LV[G.i].qs.length-1?"Finish":"Continue"}</button>`;
+    G.answered=0;$("next").scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+});
+
+function show(v){
+  vPath.hidden=v!=="path";vPlan.hidden=v!=="plan";vPlay.hidden=v!=="play";
+  $("t-path").setAttribute("aria-current",v==="path"||v==="play");$("t-plan").setAttribute("aria-current",v==="plan");
+  if(v==="path")renderPath();if(v==="plan")renderPlan();
+}
+$("t-path").addEventListener("click",()=>{G=null;show("path")});
+$("t-plan").addEventListener("click",()=>show("plan"));
+
+stats();show("path");
+}
+</script>
+</body>
+</html>

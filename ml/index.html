@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ML Mindset</title>
+<meta name="claude:search" content="A mobile quiz game that introduces basic machine learning: features and labels, supervised and unsupervised learning, regression vs classification, train/test splits, overfitting, precision and recall, linear regression, decision trees, k-NN, clustering and bugs in AI-written scikit-learn code. Ten levels with hearts, stars and a four-week plan. Part of DataArcade.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1a30);--ink:light-dark(#14213d,#eef2fa);--mut:light-dark(#5b6782,#a6b3cc);--blue:#c2255c;--deep:light-dark(#a61e4d,#5c1130);--card:light-dark(#eef3fb,#16284a);--line:light-dark(#d4ddec,#26395e);--acc:#ffc83d;--ok:#1f9d55;--bad:#e0453a;--code:light-dark(#0f1b33,#081226)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sora,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+pre{overflow-x:auto;margin:0}code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.home{display:inline-block;color:#fff;font-weight:600;font-size:14px;text-decoration:none;background:rgba(255,255,255,.14);border-radius:99px;padding:8px 14px;margin-bottom:12px}
+header{background:var(--deep);color:#fff;padding:18px 0 22px}
+header .wrap{display:flex;align-items:center;gap:14px}
+header h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em}
+header p{margin:4px 0 0;color:#cfe0ff;font-size:15px}
+.stats{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.12);border-radius:99px;padding:6px 12px;font-size:14px;font-weight:600}
+.pill b{color:var(--acc)}
+#bird{flex:none;width:76px;height:76px}
+</style>
+<header>
+  <div class="wrap" style="display:block"><a class="home" href="../index.html">← DataArcade</a></div>
+  <div class="wrap">
+    <svg id="bird" viewBox="0 0 80 80" aria-hidden="true">
+      <line x1="40" y1="6" x2="40" y2="16" stroke="#ffd43b" stroke-width="3"/><circle cx="40" cy="6" r="4" fill="#ffd43b"/>
+      <rect x="14" y="16" width="52" height="40" rx="12" fill="#f06595"/>
+      <rect x="21" y="24" width="38" height="22" rx="8" fill="#14213d"/>
+      <circle cx="32" cy="35" r="5" fill="#63e6be"/><circle cx="48" cy="35" r="5" fill="#63e6be"/>
+      <rect x="8" y="30" width="6" height="12" rx="3" fill="#ffd43b"/><rect x="66" y="30" width="6" height="12" rx="3" fill="#ffd43b"/>
+      <rect x="24" y="58" width="32" height="16" rx="6" fill="#c2255c"/>
+      <rect x="30" y="62" width="20" height="4" rx="2" fill="#ffd43b"/>
+    </svg>
+    <div>
+      <h1>ML Mindset</h1>
+      <p>Bit the robot learns from examples. Learn how it thinks, and where it slips.</p>
+      <div class="stats"><span class="pill">XP <b id="xp">0</b></span><span class="pill">Stars <b id="stars">0</b>/30</span><span class="pill">Levels <b id="done">0</b>/10</span></div>
+    </div>
+  </div>
+</header>
+
+<style>
+main{padding:20px 0}
+.lv{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;min-height:44px}
+.lv .n{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;background:var(--blue);color:#fff}
+.lv.lock{opacity:.5;cursor:not-allowed}.lv.lock .n{background:var(--mut)}
+.lv.won .n{background:var(--acc);color:#14213d}
+.lv h3{font-size:17px}.lv small{color:var(--mut);display:block;font-size:14px}
+.lv .st{font-size:18px;color:var(--acc);letter-spacing:2px;white-space:nowrap}
+.wk{font-weight:600;color:var(--mut);font-size:14px;margin:18px 0 8px}
+.note{font-size:13px;color:var(--mut)}
+</style>
+<main class="wrap">
+  <section id="v-path"></section>
+  <section id="v-plan" hidden></section>
+  <section id="v-play" hidden></section>
+</main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--deep);display:flex;justify-content:center;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:220px;min-height:48px;border-radius:12px;background:transparent;color:#cfe0ff;font-weight:600}
+nav button[aria-current=true]{background:rgba(255,255,255,.14);color:#fff}
+</style>
+<nav><button id="t-path" aria-current="true">Path</button><button id="t-plan">Learning plan</button></nav>
+
+<style>
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.top .x{min-width:44px;min-height:44px;border-radius:12px;background:var(--card);font-size:22px}
+.bar{flex:1;height:12px;background:var(--card);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.hearts{font-size:20px;color:var(--bad);white-space:nowrap}
+.kind{font-size:14px;font-weight:600;color:var(--blue);margin-bottom:6px}
+.q{font-size:20px;font-weight:600;margin-bottom:12px}
+pre.c{background:var(--code);color:#e6edf8;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.6;margin-bottom:16px}
+.k{color:#ff9ec7}.s{color:#9fe58a}.m{color:#ffc83d}.cm{color:#7d8db0;font-style:italic}.f{color:#7cc4ff}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:52px;font-family:"JetBrains Mono",monospace;font-size:15px;white-space:pre-wrap}
+.opt.pl{font-family:Sora,sans-serif}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--card))}
+.fb{margin-top:14px;border-radius:14px;padding:14px 16px;border-left:6px solid var(--ok);background:var(--card)}
+.fb.bad{border-color:var(--bad)}
+.fb b{display:block;margin-bottom:4px}
+.go{display:block;width:100%;margin-top:14px;min-height:52px;border-radius:14px;background:var(--blue);color:#fff;font-weight:800;font-size:17px}
+.learn{background:var(--card);border-radius:18px;padding:18px}
+.learn h2{font-size:28px;margin-bottom:8px}
+.learn ul{padding-left:20px;margin:10px 0}
+.end{text-align:center;padding:20px 0}
+.end h2{font-size:34px}.end .big{font-size:44px;color:var(--acc);letter-spacing:6px;margin:10px 0}
+</style>
+
+<style>
+.plan h2{font-size:28px;margin-bottom:6px}
+.wkc{background:var(--card);border-radius:16px;padding:16px;margin:12px 0;border-top:6px solid var(--blue)}
+.wkc h3{font-size:19px;margin-bottom:6px}
+.wkc ul{margin:6px 0 0;padding-left:20px}
+.pass{display:grid;gap:8px;margin:12px 0}
+.pass div{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start;background:var(--card);border-radius:12px;padding:10px 12px}
+.pass span{width:36px;height:36px;border-radius:50%;background:var(--acc);color:#14213d;display:grid;place-items:center;font-weight:800}
+.plan a{color:var(--blue);font-weight:600}
+.reset{background:transparent;color:var(--mut);text-decoration:underline;min-height:44px;margin-top:10px}
+</style>
+
+<script>
+{
+const LV=[{"t": "What machine learning is", "w": 1, "learn": ["Machine learning finds patterns in <b>examples<\/b> instead of following hand-written rules.", "Each example has <b>features<\/b> (the inputs) and often a <b>label<\/b> (the answer to predict).", "Training produces a <b>model<\/b>: a learned function from inputs to outputs.", "The model is only as good as the data it learned from."], "ex": "Features: size_m2, bedrooms, distance_km\nLabel:    price\nModel:    f(features) → predicted price", "qs": [{"k": "Think", "q": "What makes a program “machine learning”?", "c": "", "a": "It learns patterns from example data", "o": ["It runs on a GPU", "It uses lots of if-statements", "It talks like a person"], "e": "Traditional code follows rules people wrote. ML infers the rules from examples.", "pl": 1}, {"k": "Read", "q": "A model predicts house prices from size, bedrooms and location. Which is the label?", "c": "", "a": "Price", "o": ["Size", "Bedrooms", "Location"], "e": "The label is what you’re trying to predict. The rest are features.", "pl": 1}, {"k": "Think", "q": "What is a trained model, really?", "c": "", "a": "A function with learned settings that maps inputs to outputs", "o": ["A database of every training example", "A person who labels data", "A list of hand-written rules"], "e": "Training tunes internal numbers (parameters) so the function’s outputs match the examples.", "pl": 1}, {"k": "Think", "q": "A face-unlock model was trained mostly on photos of one age group. What’s the likely result?", "c": "", "a": "It works worse for people unlike its training data", "o": ["It works equally well for everyone", "It refuses to run", "It learns new groups by itself"], "e": "Models learn from what they see. Gaps in the data become gaps in performance.", "pl": 1}]}, {"t": "Types of learning", "w": 1, "learn": ["<b>Supervised<\/b>: learn from examples with known answers (labels).", "<b>Unsupervised<\/b>: find structure, such as groups, in data with no labels.", "<b>Reinforcement<\/b>: an agent learns by trial and error from rewards.", "Large language models are pretrained by predicting the next word in huge amounts of text."], "ex": "Spam filter      → supervised   (emails labelled spam/not)\nCustomer groups  → unsupervised (no labels)\nGame-playing bot → reinforcement (points as reward)", "qs": [{"k": "Think", "q": "You train on 10,000 emails, each marked spam or not spam. Which type of learning?", "c": "", "a": "Supervised", "o": ["Unsupervised", "Reinforcement", "None, it’s just rules"], "e": "Every example has a known answer, so the model is supervised by those labels.", "pl": 1}, {"k": "Think", "q": "You want to group customers by behaviour, with no labels at all. Which type?", "c": "", "a": "Unsupervised", "o": ["Supervised", "Reinforcement", "Regression"], "e": "With no answers to learn from, the model looks for natural structure, usually by clustering.", "pl": 1}, {"k": "Think", "q": "A robot gets +1 point for each step it walks without falling. Which type?", "c": "", "a": "Reinforcement", "o": ["Supervised", "Unsupervised", "Clustering"], "e": "It learns by acting and receiving rewards, not from labelled examples.", "pl": 1}, {"k": "Think", "q": "What does a language model learn to do during pretraining?", "c": "", "a": "Predict the next word (token) from the ones before", "o": ["Look up answers in a database", "Follow grammar rules people typed in", "Group words into colours"], "e": "Predicting the next token across huge amounts of text teaches it patterns of language and facts.", "pl": 1}]}, {"t": "Regression vs classification", "w": 1, "learn": ["<b>Regression<\/b> predicts a number: a price, temperature or demand.", "<b>Classification<\/b> predicts a category: spam/not, cat/dog/bird.", "Many classifiers output a <b>probability<\/b>, then apply a <b>threshold<\/b> (often 0.5).", "Moving the threshold trades one kind of mistake for another."], "ex": "Tomorrow’s temperature → regression  (21.4 °C)\nWill it rain?          → classification (yes, p = 0.83)", "qs": [{"k": "Think", "q": "Predicting next month’s sales in dollars is…", "c": "", "a": "Regression", "o": ["Classification", "Clustering", "Reinforcement"], "e": "The output is a continuous number.", "pl": 1}, {"k": "Think", "q": "Predicting whether a loan will default (yes or no) is…", "c": "", "a": "Classification", "o": ["Regression", "Clustering", "Unsupervised"], "e": "The output is one of two categories.", "pl": 1}, {"k": "Read", "q": "A spam model outputs 0.83 and the threshold is 0.5. What is printed?", "c": "p = 0.83\nthreshold = 0.5\nprint(\"spam\" if p >= threshold else \"not spam\")", "a": "spam", "o": ["not spam", "0.83", "0.5"], "e": "0.83 is above the threshold, so the email gets the spam label."}, {"k": "Think", "q": "Raise the spam threshold from 0.5 to 0.95. What happens?", "c": "", "a": "Fewer emails get flagged, so more spam slips through", "o": ["More emails get flagged", "Accuracy always goes up", "The model retrains itself"], "e": "A stricter threshold means fewer false alarms but more missed spam.", "pl": 1}]}, {"t": "Training & testing", "w": 2, "learn": ["Split the data: a <b>training set<\/b> to learn from and a <b>test set<\/b> held back.", "The test score estimates how the model will do on new, unseen data.", "A <b>validation set<\/b> is used to tune settings; touch the test set only at the end.", "Never let test data influence training. That’s called <b>leakage<\/b>."], "ex": "1,000 rows\n├─ 800 train  → model learns\n└─ 200 test   → final exam", "qs": [{"k": "Think", "q": "Why hold back a test set?", "c": "", "a": "To estimate performance on data the model hasn’t seen", "o": ["To make training faster", "To have backup data", "Because models can’t use all rows"], "e": "Scoring on training data is like grading students on questions they’ve memorised.", "pl": 1}, {"k": "Compute", "q": "What is printed?", "c": "from sklearn.model_selection import train_test_split\nX = list(range(1000))\ntrain, test = train_test_split(X, test_size=0.2)\nprint(len(train), len(test))", "a": "800 200", "o": ["200 800", "1000 200", "500 500"], "e": "test_size=0.2 holds back 20% of the rows for testing."}, {"k": "Think", "q": "Which data should you use to pick between model settings (like tree depth)?", "c": "", "a": "A validation set (or cross-validation)", "o": ["The test set", "The training set score", "Whatever gives the highest number"], "e": "If you tune on the test set, its score stops being an honest final exam.", "pl": 1}, {"k": "Think", "q": "A model scores 99% on training data and 61% on test data. What’s the most likely story?", "c": "", "a": "It memorised the training data (overfitting)", "o": ["The test set is broken", "It’s a great model", "It underfit"], "e": "A big gap between training and test scores is the classic sign of overfitting.", "pl": 1}]}, {"t": "Overfitting & underfitting", "w": 2, "learn": ["<b>Overfitting<\/b>: the model memorises noise. Great on training data, poor on new data.", "<b>Underfitting<\/b>: the model is too simple. Poor on both.", "Fixes for overfitting: more data, a simpler model, regularisation, early stopping.", "Fixes for underfitting: richer features or a more flexible model."], "ex": "           train   test\nunderfit    60%    58%\ngood        88%    85%\noverfit     99%    62%", "qs": [{"k": "Think", "q": "Train 60%, test 58%. Diagnosis?", "c": "", "a": "Underfitting", "o": ["Overfitting", "A great fit", "Leakage"], "e": "Both scores are low and close together. The model isn’t capturing the pattern.", "pl": 1}, {"k": "Think", "q": "Which change is most likely to reduce overfitting?", "c": "", "a": "Get more training data or use a simpler model", "o": ["Train for many more rounds", "Add hundreds of random features", "Test on the training set"], "e": "More data and simpler models make it harder to memorise noise.", "pl": 1}, {"k": "Think", "q": "A decision tree is grown until every leaf holds a single training example. It probably…", "c": "", "a": "Overfits", "o": ["Underfits", "Generalises perfectly", "Can’t make predictions"], "e": "Each leaf memorises one example, noise included.", "pl": 1}, {"k": "Think", "q": "What is regularisation?", "c": "", "a": "A penalty that discourages an overly complex model", "o": ["Removing the test set", "Making data regular in size", "Training on a schedule"], "e": "It nudges the model toward simpler solutions that generalise better.", "pl": 1}]}, {"t": "Measuring performance", "w": 3, "learn": ["A <b>confusion matrix<\/b> counts TP (true positives), FP (false positives), FN (false negatives) and TN (true negatives).", "<b>Accuracy<\/b> = correct / all. It’s misleading when one class is rare.", "<b>Precision<\/b> = TP / (TP + FP): when it says yes, how often is it right?", "<b>Recall<\/b> = TP / (TP + FN): of the real yeses, how many did it catch?"], "ex": "             predicted yes  predicted no\nactual yes      TP = 40       FN = 20\nactual no       FP = 10       TN = 930", "qs": [{"k": "Compute", "q": "Using the matrix on the card (TP 40, FP 10, FN 20, TN 930), what is printed?", "c": "tp, fp, fn, tn = 40, 10, 20, 930\nprint((tp + tn) / (tp + fp + fn + tn))", "a": "0.97", "o": ["0.8", "0.67", "0.04"], "e": "970 correct out of 1,000."}, {"k": "Compute", "q": "Same numbers. What is the precision?", "c": "print(tp / (tp + fp))", "a": "0.8", "o": ["0.97", "0.67", "0.04"], "e": "Of 50 “yes” predictions, 40 were right."}, {"k": "Compute", "q": "Same numbers. What is the recall?", "c": "print(round(tp / (tp + fn), 2))", "a": "0.67", "o": ["0.8", "0.97", "0.33"], "e": "Of 60 real positives, the model caught 40 and missed 20."}, {"k": "Think", "q": "Only 1% of transactions are fraud. A model that always says “not fraud” gets 99% accuracy. What’s wrong?", "c": "", "a": "It catches zero fraud; recall is 0", "o": ["Nothing, 99% is excellent", "Its precision is too high", "It overfits"], "e": "With imbalanced classes, accuracy hides failure. Check precision and recall.", "pl": 1}, {"k": "Think", "q": "For a cancer screening test, which mistake matters most to avoid?", "c": "", "a": "Missing real cases, so prioritise recall", "o": ["False alarms, so prioritise precision", "Neither; maximise accuracy", "Slow predictions"], "e": "A missed case can be fatal, while a false alarm leads to a follow-up test.", "pl": 1}]}, {"t": "Linear regression", "w": 3, "learn": ["Linear regression fits a straight line: <code>y = slope × x + intercept<\/code>.", "The <b>slope<\/b> says how much y changes for each one-unit increase in x.", "Training picks the line with the smallest error, often the <b>mean squared error (MSE)<\/b>.", "Predicting far outside the training range (<b>extrapolation<\/b>) is risky."], "ex": "price = 3 × size + 50\nsize 10 → 3 × 10 + 50 = 80", "qs": [{"k": "Compute", "q": "What is printed?", "c": "def predict(size):\n    return 3 * size + 50\n\nprint(predict(10))", "a": "80", "o": ["30", "53", "500"], "e": "3 × 10 + 50 = 80."}, {"k": "Think", "q": "In price = 3 × size + 50, what does the 3 mean?", "c": "", "a": "Each extra unit of size adds 3 to the predicted price", "o": ["The price triples", "There are 3 features", "The error is 3"], "e": "That’s the slope: the change in the prediction per one-unit change in the input.", "pl": 1}, {"k": "Compute", "q": "The prediction errors are 2, −2 and 0. What is printed?", "c": "errors = [2, -2, 0]\nmse = sum(e ** 2 for e in errors) / len(errors)\nprint(round(mse, 2))", "a": "2.67", "o": ["0.0", "1.33", "4.0"], "e": "Squaring stops errors from cancelling: (4 + 4 + 0) / 3."}, {"k": "Think", "q": "A model trained on homes of 50–200 m² predicts the price of a 2,000 m² mansion. Concern?", "c": "", "a": "It’s extrapolating far beyond its data", "o": ["None, lines go on forever", "The slope will become zero", "It will refuse to predict"], "e": "The straight-line pattern may not hold outside the range the model has seen.", "pl": 1}]}, {"t": "Decision trees & neighbours", "w": 4, "learn": ["A <b>decision tree<\/b> asks yes/no questions about features until it reaches an answer. It reads like nested if-statements.", "<b>k-nearest neighbours (k-NN)<\/b> finds the k most similar training examples and takes a vote.", "Use an odd k with two classes to avoid ties.", "Both are easy to explain, which matters when a decision must be justified."], "ex": "income > 50?\n├─ yes → debt > 20? → yes: review / no: approve\n└─ no  → decline", "qs": [{"k": "Read", "q": "What is printed?", "c": "def predict(income, debt):\n    if income > 50:\n        if debt > 20:\n            return \"review\"\n        return \"approve\"\n    return \"decline\"\n\nprint(predict(60, 10))", "a": "approve", "o": ["review", "decline", "None"], "e": "60 > 50, then 10 is not > 20, so the result is approve."}, {"k": "Read", "q": "Same tree. What does predict(40, 5) print?", "c": "print(predict(40, 5))", "a": "decline", "o": ["approve", "review", "None"], "e": "40 fails the first question, so the debt check never happens."}, {"k": "Read", "q": "k-NN with k = 3. The 3 nearest neighbours’ labels are below. What is printed?", "c": "from collections import Counter\nneighbours = [\"cat\", \"dog\", \"cat\"]\nprint(Counter(neighbours).most_common(1)[0][0])", "a": "cat", "o": ["dog", "cat dog", "3"], "e": "A majority vote: 2 cats beat 1 dog."}, {"k": "Think", "q": "Why choose an odd k (like 3 or 5) for a yes/no k-NN?", "c": "", "a": "So the vote can’t end in a tie", "o": ["Odd numbers train faster", "Even k causes overfitting", "It’s required by law"], "e": "With two classes, an odd number of voters always has a majority.", "pl": 1}]}, {"t": "Clustering & features", "w": 4, "learn": ["<b>k-means<\/b> splits unlabelled data into k groups of similar points.", "Many models measure distance, so features on big scales (like income in dollars) swamp small ones (like age). <b>Scale<\/b> them.", "<b>Min-max scaling<\/b> maps each feature to the range 0 to 1.", "<b>One-hot encoding<\/b> turns categories into 0/1 columns."], "ex": "colour = red   → red=1 green=0 blue=0\ncolour = blue  → red=0 green=0 blue=1", "qs": [{"k": "Think", "q": "You run k-means with k = 3 on customer data. What do you get?", "c": "", "a": "Each customer assigned to one of 3 groups", "o": ["3 predicted prices", "The 3 most important features", "A yes/no label per customer"], "e": "k-means finds groups. It’s up to you to interpret what each group means.", "pl": 1}, {"k": "Compute", "q": "What is printed?", "c": "x = [10, 20, 30]\nlo, hi = min(x), max(x)\nprint([(v - lo) / (hi - lo) for v in x])", "a": "[0.0, 0.5, 1.0]", "o": ["[10, 20, 30]", "[0.1, 0.2, 0.3]", "[1.0, 2.0, 3.0]"], "e": "Min-max scaling maps the smallest value to 0 and the largest to 1."}, {"k": "Think", "q": "Customers are described by income ($20k–$200k) and age (18–80). Without scaling, k-means will…", "c": "", "a": "Group mostly by income, almost ignoring age", "o": ["Treat both equally", "Group mostly by age", "Fail to run"], "e": "Income differences are in the thousands and age in the tens, so income dominates the distance.", "pl": 1}, {"k": "Think", "q": "How should a “colour” column (red/green/blue) usually be given to a model?", "c": "", "a": "As three 0/1 columns (one-hot encoding)", "o": ["As 1, 2, 3", "Dropped entirely", "As the text itself"], "e": "Numbering them 1, 2, 3 implies blue > green > red, an order that doesn’t exist.", "pl": 1}]}, {"t": "Reading ML code & AI bugs", "w": 4, "learn": ["In scikit-learn, <code>model.fit(X, y)<\/code> trains and <code>model.predict(X)<\/code> uses the model.", "Fit preprocessing (scalers, encoders) on the <b>training<\/b> data only.", "Report scores on the <b>test<\/b> set, not the training set.", "Beware features that secretly contain the answer (<b>target leakage<\/b>)."], "ex": "model = LogisticRegression()\nmodel.fit(X_train, y_train)      # learn\npreds = model.predict(X_test)    # use\nprint(model.score(X_test, y_test))", "qs": [{"k": "Read", "q": "What does the fit line do?", "c": "model = LogisticRegression()\nmodel.fit(X_train, y_train)\npreds = model.predict(X_test)", "a": "Learns the model’s parameters from the training data", "o": ["Checks the model’s accuracy", "Makes predictions on the test set", "Splits the data"], "e": "fit = train. predict = apply. score = evaluate.", "pl": 1}, {"k": "Spot the bug", "q": "An AI wrote this preprocessing. What’s wrong?", "c": "scaler = StandardScaler()\nX_scaled = scaler.fit_transform(X)\nX_train, X_test = train_test_split(X_scaled)", "a": "The scaler saw the test data before the split (leakage)", "o": ["StandardScaler can’t be used", "The split should come after training", "Nothing is wrong"], "e": "Split first, fit the scaler on X_train only, then transform both sets.", "pl": 1}, {"k": "Spot the bug", "q": "The report says “Our model is 98% accurate.” What’s wrong?", "c": "model.fit(X_train, y_train)\nacc = model.score(X_train, y_train)\nprint(f\"Accuracy: {acc:.0%}\")", "a": "It’s scored on the training data, not the test data", "o": ["score() returns error, not accuracy", "The f-string is wrong", "fit() should come after score()"], "e": "Training accuracy flatters the model. Use model.score(X_test, y_test).", "pl": 1}, {"k": "Spot the bug", "q": "A churn model (will the customer cancel?) uses these features. Which one is a problem?", "c": "features = [\"tenure_months\", \"monthly_bill\",\n            \"support_calls\", \"cancellation_date\"]", "a": "cancellation_date: it reveals the answer", "o": ["tenure_months", "monthly_bill", "support_calls"], "e": "It only exists after a customer cancels. The model looks brilliant in testing and fails in real use.", "pl": 1}, {"k": "Read", "q": "What does random_state=42 do here?", "c": "train_test_split(X, y, test_size=0.2,\n                 random_state=42)", "a": "Makes the random split the same every run", "o": ["Uses 42% of the data", "Trains for 42 rounds", "Picks 42 test rows"], "e": "It fixes the random seed so results are reproducible. 42 is just a popular choice.", "pl": 1}]}];
+
+const KW=/^(def|return|if|elif|else|for|while|in|and|or|not|is|True|False|None|import|as|from|lambda)$/;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function hl(src){
+  return src.split("\n").map(line=>{
+    let out="",i=0;
+    const re=/(#.*$)|(f?"(?:[^"\\]|\\.)*"|f?'(?:[^'\\]|\\.)*')|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_.][\w.]*(?=\())|(\b[A-Za-z_][\w.]*\b)/g;
+    let m;
+    while((m=re.exec(line))){
+      out+=esc(line.slice(i,m.index));
+      if(m[1])out+=`<span class="cm">${esc(m[1])}</span>`;
+      else if(m[2])out+=`<span class="s">${esc(m[2])}</span>`;
+      else if(m[3])out+=`<span class="m">${esc(m[3])}</span>`;
+      else if(m[4])out+=KW.test(m[4])?`<span class="k">${esc(m[4])}</span>`:`<span class="f">${esc(m[4])}</span>`;
+      else out+=KW.test(m[5])?`<span class="k">${esc(m[5])}</span>`:esc(m[5]);
+      i=m.index+m[0].length;
+    }
+    return out+esc(line.slice(i));
+  }).join("\n");
+}
+
+let S={best:{},xp:0};
+try{const r=JSON.parse(localStorage.getItem("readml-v1")||"null");if(r&&r.best)S=r}catch(e){}
+const save=()=>{try{localStorage.setItem("readml-v1",JSON.stringify(S))}catch(e){}};
+
+const $=id=>document.getElementById(id);
+const vPath=$("v-path"),vPlan=$("v-plan"),vPlay=$("v-play");
+
+function stats(){
+  const st=Object.values(S.best).reduce((a,b)=>a+b,0);
+  $("xp").textContent=S.xp;$("stars").textContent=st;$("done").textContent=Object.keys(S.best).length;
+}
+const unlocked=i=>i===0||S.best[i-1]!=null;
+const starStr=n=>"★".repeat(n)+"☆".repeat(3-n);
+
+function renderPath(){
+  const wks=["Week 1 · Read the basics","Week 2 · Make decisions","Week 3 · Build and tabulate","Week 4 · Real-world code"];
+  let html="",last=0;
+  LV.forEach((l,i)=>{
+    if(l.w!==last){html+=`<div class="wk">${wks[l.w-1]}</div>`;last=l.w}
+    const b=S.best[i],lock=!unlocked(i);
+    html+=`<button class="lv${lock?" lock":""}${b!=null?" won":""}" data-i="${i}" ${lock?'aria-disabled="true"':""}>
+      <span class="n">${i+1}</span><span><h3>${esc(l.t)}</h3><small>${l.qs.length} questions${lock?" · finish the level above to unlock":""}</small></span>
+      <span class="st">${b!=null?starStr(b):""}</span></button>`;
+  });
+  vPath.innerHTML=html+`<p class="note">Stars = hearts left when you finish. Replay any level to improve.</p>`;
+}
+vPath.addEventListener("click",e=>{const b=e.target.closest(".lv");if(!b||b.classList.contains("lock"))return;start(+b.dataset.i)});
+
+function renderPlan(){
+  const W=[["Week 1 · The big picture", "Levels 1–3", ["Features, labels and models", "Supervised, unsupervised, reinforcement", "Regression vs classification, thresholds"], "List three apps you use and guess what each one’s ML model predicts, and from which features."], ["Week 2 · Honest evaluation", "Levels 4–6", ["Train, validation and test sets", "Overfitting vs underfitting", "Confusion matrix, accuracy, precision, recall"], "Try Teachable Machine: train an image classifier, then test it on new examples and count its mistakes."], ["Week 3 · How models work", "Levels 7–8", ["Linear regression, slope, MSE, extrapolation", "Decision trees and k-nearest neighbours"], "Draw a three-question decision tree for a choice you make every day, like what to wear."], ["Week 4 · Real ML code", "Levels 9–10", ["k-means, scaling, one-hot encoding", "fit/predict, data leakage, target leakage, reproducibility"], "Final project: ask an AI to build a scikit-learn model in Colab. Before running it, find where the data is split, what is fitted on which data, and which score is reported."]];
+  vPlan.innerHTML=`<div class="plan"><h2>Four weeks, 15 minutes a day</h2>
+  <p>The goal is to understand what a model does, how to tell whether it’s any good, and how to catch the common mistakes in ML code, especially code an AI wrote for you. Play two or three levels a week. Stats Sense makes a good warm-up.</p>
+  ${W.map(w=>`<div class="wkc"><h3>${w[0]}</h3><small class="note">${w[1]}</small><ul>${w[2].map(x=>`<li>${x}</li>`).join("")}</ul><p><b>Practice:</b> ${w[3]}</p></div>`).join("")}
+  <h2 style="font-size:24px;margin-top:22px">How to read any ML project</h2>
+  <div class="pass">${[["Find the label", "What exactly is being predicted, and is it a number or a category?"], ["Find the split", "Where does test data get held back, and does anything touch it too early?"], ["Find the metric", "Which score is reported, on which data, and does it suit a rare class?"], ["Find the risk", "Who could be hurt by a wrong prediction, and which error is worse?"]].map((p,i)=>`<div><span>${i+1}</span><p style="margin:0"><b>${p[0]}.</b> ${p[1]}</p></div>`).join("")}</div>
+  <h2 style="font-size:24px;margin-top:22px">Free places to practise</h2>
+  <ul><li><a href="https://developers.google.com/machine-learning/crash-course">Google ML Crash Course</a>: free course with interactive exercises</li><li><a href="https://teachablemachine.withgoogle.com">Teachable Machine</a>: train a model in your browser, no code</li><li><a href="https://scikit-learn.org/stable/getting_started.html">scikit-learn getting started</a>: the library used in level 10</li></ul>
+  <button class="reset" id="reset">Reset my progress</button></div>`;
+}
+vPlan.addEventListener("click",e=>{
+  if(e.target.id!=="reset")return;
+  if(e.target.dataset.sure){S={best:{},xp:0};save();stats();renderPath();e.target.textContent="Progress cleared";delete e.target.dataset.sure;return}
+  e.target.dataset.sure=1;e.target.textContent="Tap again to confirm reset";
+});
+
+let G=null;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function start(i){
+  G={i,q:0,h:3,phase:"learn"};show("play");drawPlay();
+}
+function drawPlay(){
+  const L=LV[G.i];
+  const top=`<div class="top"><button class="x" id="quit" aria-label="Back to path">×</button><div class="bar"><i style="width:${G.phase==="learn"?0:G.q/L.qs.length*100}%"></i></div><span class="hearts" aria-label="${G.h} hearts">${"♥".repeat(G.h)}${"♡".repeat(3-G.h)}</span></div>`;
+  if(G.phase==="learn"){
+    vPlay.innerHTML=top+`<div class="learn"><div class="kind">Level ${G.i+1} · Key idea</div><h2>${esc(L.t)}</h2><ul>${L.learn.map(x=>`<li>${x}</li>`).join("")}</ul><pre class="c">${hl(L.ex)}</pre></div><button class="go" id="next">Start questions</button>`;
+    return;
+  }
+  if(G.phase==="end"){
+    const won=G.h>0;
+    if(won){const prev=S.best[G.i];if(prev==null||G.h>prev)S.best[G.i]=G.h;save();stats()}
+    vPlay.innerHTML=`<div class="end"><h2>${won?"Level complete":"Out of hearts"}</h2><div class="big">${won?starStr(G.h):"♡♡♡"}</div><p>${won?(G.i<LV.length-1?"Next level unlocked.":"You finished every level. Try the capstone in the plan."):"Every miss is a lesson. Reread the concept card and try again."}</p></div>
+    <button class="go" id="${won?"home":"retry"}">${won?"Back to path":"Try again"}</button>`;
+    return;
+  }
+  const Q=L.qs[G.q];
+  if(!G.opts)G.opts=shuffle([Q.a,...Q.o]);
+  vPlay.innerHTML=top+`<div class="kind">${esc(Q.k)} · ${G.q+1} of ${L.qs.length}</div><div class="q">${esc(Q.q)}</div>${Q.c?`<pre class="c">${hl(Q.c)}</pre>`:""}
+  <div class="opts">${G.opts.map((o,j)=>`<button class="opt${Q.pl&&!/^\[|^Error/.test(o)?" pl":""}" data-j="${j}">${esc(o)}</button>`).join("")}</div><div id="fbx"></div>`;
+}
+vPlay.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.id==="quit"||t.id==="home"){G=null;show("path");return}
+  if(t.id==="retry"){start(G.i);return}
+  if(t.id==="next"){
+    if(G.phase==="learn"){G.phase="q"}
+    else if(G.h===0||G.q>=LV[G.i].qs.length-1){G.q++;G.phase="end"}
+    else{G.q++;G.opts=null}
+    drawPlay();window.scrollTo(0,0);return;
+  }
+  if(t.classList.contains("opt")&&!G.answered){
+    const Q=LV[G.i].qs[G.q],pick=G.opts[+t.dataset.j],ok=pick===Q.a;
+    G.answered=1;
+    vPlay.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const v=G.opts[+b.dataset.j];if(v===Q.a)b.classList.add("ok");else if(b===t)b.classList.add("no")});
+    if(ok)S.xp+=10;else G.h--;
+    save();stats();
+    vPlay.querySelector(".hearts").textContent="♥".repeat(G.h)+"♡".repeat(3-G.h);
+    $("fbx").innerHTML=`<div class="fb${ok?"":" bad"}"><b>${ok?"Correct, +10 XP":G.h?"Not quite":"Not quite, and that was your last heart"}</b>${esc(Q.e)}</div><button class="go" id="next">${G.h===0||G.q>=LV[G.i].qs.length-1?"Finish":"Continue"}</button>`;
+    G.answered=0;$("next").scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+});
+
+function show(v){
+  vPath.hidden=v!=="path";vPlan.hidden=v!=="plan";vPlay.hidden=v!=="play";
+  $("t-path").setAttribute("aria-current",v==="path"||v==="play");$("t-plan").setAttribute("aria-current",v==="plan");
+  if(v==="path")renderPath();if(v==="plan")renderPlan();
+}
+$("t-path").addEventListener("click",()=>{G=null;show("path")});
+$("t-plan").addEventListener("click",()=>show("plan"));
+
+stats();show("path");
+}
+</script>
+</body>
+</html>
